@@ -2,6 +2,6 @@
 
 CI-Werkzeug für Vereine und Verbände (reine HTML/JS-App, kein Build nötig).
 
-Die echte CI (Farben, Schriften, Logos, Texte) liegt nicht im Repo. Sie wird im Reiter **CI** per „CI aus Datei laden“ aus einer privaten Datei eingelesen.
+Es sind keine Profile im Code. Beim ersten Start legst du im Reiter **CI** dein Profil an, mit **+** oben kommen weitere dazu. Bestehende Profile lädst du dort per „CI aus Datei laden“ aus deiner privaten Sicherungsdatei.
 
 Veröffentlichen: Settings -> Pages -> Branch main, Ordner / (root).

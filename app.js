@@ -49,16 +49,17 @@ const PROD = {
 const FONTS = ['Permanent Marker', 'Anton', 'Archivo Black', 'Rubik Dirt', 'Inter', 'Montserrat', 'Open Sans', 'Oswald', 'Roboto', 'Barlow', 'Barlow Condensed', 'Lato', 'Poppins', 'Bebas Neue', 'Raleway', 'Playfair Display', 'Caveat'];
 const TOK = [['primary', 'Hauptfarbe'], ['secondary', 'Zweitfarbe'], ['accent', 'Akzent'], ['light', 'Hell'], ['dark', 'Dunkel']];
 const BLENDS = [['normal', 'Normal'], ['multiply', 'Multiplizieren'], ['screen', 'Negativ multiplizieren'], ['overlay', 'Ineinanderkopieren'], ['soft-light', 'Weiches Licht'], ['darken', 'Abdunkeln'], ['lighten', 'Aufhellen'], ['color-burn', 'Farbig nachbelichten'], ['color-dodge', 'Farbig abwedeln'], ['difference', 'Differenz'], ['luminosity', 'Luminanz'], ['color', 'Farbe']];
-const NEUTRAL = tab => ({ tab, name: tab, short: tab, claim: '', web: '', insta: '', yt: '', address: '', phone: '', mail: '',
+const NEWNAME = 'Neues Profil';
+const BLANK = tab => ({ tab, name: tab, short: tab, claim: '', web: '', insta: '', yt: '', address: '', phone: '', mail: '',
   colors: { primary: '#334155', secondary: '#64748B', accent: '#94A3B8', light: '#F1F5F9', dark: '#0F172A' }, fontHead: 'Inter', fontBody: 'Inter', headUpper: false, palette: [],
   swooshA: ['#1E293B', '#64748B', '#CBD5E1'], swooshB: ['#1E293B', '#64748B', '#CBD5E1'], brand1: '', brand2: '',
   hashtags: '', keywords: '', tone: '', audience: '', logo: null, logoLight: null });
-/* Die echte CI (Farben, Schriften, Logos, Texte) steht bewusst NICHT im Code, sondern wird im Reiter CI aus einer privaten Datei geladen. */
-const DEF = { lsc: NEUTRAL('LSC'), lsv: NEUTRAL('LSV'), dssv: NEUTRAL('DSSV') };
+/* Die echte CI (Farben, Schriften, Logos, Texte) steht bewusst NICHT im Code: Profile legt jeder selbst an oder lädt sie im Reiter CI aus einer privaten Datei. */
 const SAMPLE = { label: 'Vereinsleben', headline: 'Saisonauftakt am See', sub: 'Kutter, Jollen und jede Menge Wind – wir starten ins Wasserjahr.', day: '13', month: 'Sept', place: 'Hafen', number: '1.', quote: 'Wer einmal im Kutter saß, will nicht mehr an Land.', author: 'Name, Funktion', cta: 'Jetzt Probetraining sichern', points: 'Kutterrudern und Segeln\nTraining für Kinder ab 8\nGemeinschaft am See', name: 'Vorname Nachname', role: 'Öffentlichkeitsarbeit', phone: '0341 000 000', mail: 'name@verein.de', photo: null };
 
-let P = JSON.parse(JSON.stringify(DEF));
-const S = { inst: 'lsc', fmt: 'ig45', doc: null, pg: 0, sel: [], tool: 'select', zoom: 0, scale: 1, ai: null, slots: { ...SAMPLE }, tab: 'cr', pid: null, pname: '', photoAI: null, clip: null, nodeSel: null, pen: null, extract: null, expScale: 1,
+let P = { p1: BLANK(NEWNAME) };
+const firstInst = () => Object.keys(P)[0];
+const S = { inst: 'p1', fmt: 'ig45', doc: null, pg: 0, sel: [], tool: 'select', zoom: 0, scale: 1, ai: null, slots: { ...SAMPLE }, tab: 'cr', pid: null, pname: '', photoAI: null, clip: null, nodeSel: null, pen: null, extract: null, expScale: 1,
   trace: { colors: 6, detail: 'mittel', smooth: true, removeBg: false, snap: false, src: 'sel' } };
 const IMG = {};
 const H = { stack: [], i: -1 };
@@ -1386,8 +1387,9 @@ function setInst(k) {
   S.doc.pages.forEach(p => p.els.forEach(fit)); renderAll(); renderSide(); autosave(); pipCache = null;
 }
 function applyAccent() { const c = prof().colors; document.documentElement.style.setProperty('--ci', c.primary); document.documentElement.style.setProperty('--ci2', c.secondary); document.documentElement.style.setProperty('--cia', c.accent); }
-function renderInst() { $('#inst').innerHTML = Object.keys(P).map(k => `<button data-inst="${k}" class="${k === S.inst ? 'on' : ''}" title="${esc(P[k].name)}"><i style="background:${esc(P[k].colors.primary)}"></i>${esc(P[k].tab || P[k].short)}</button>`).join(''); }
-$('#inst').addEventListener('click', e => { const b = e.target.closest('[data-inst]'); if (b) setInst(b.dataset.inst); });
+function renderInst() { $('#inst').innerHTML = Object.keys(P).map(k => `<button data-inst="${k}" class="${k === S.inst ? 'on' : ''}" title="${esc(P[k].name)}"><i style="background:${esc(P[k].colors.primary)}"></i>${esc(P[k].tab || P[k].short)}</button>`).join('') + '<button data-inst-add="1" title="Neues Profil anlegen" aria-label="Neues Profil anlegen">+</button>'; }
+function addInst() { const k = 'p' + uid(); P[k] = BLANK(NEWNAME); setInst(k); gotoTab('ci'); saveProfiles(); toast('Neues Profil – Name, Farben und Logo trägst du im Reiter CI ein.', 5000); }
+$('#inst').addEventListener('click', e => { if (e.target.closest('[data-inst-add]')) return addInst(); const b = e.target.closest('[data-inst]'); if (b) setInst(b.dataset.inst); });
 function loadFonts() {
   const list = new Set(); for (const p of Object.values(P)) { list.add(p.fontHead); list.add(p.fontBody); }
   for (const pg of S.doc?.pages || []) for (const el of pg.els) if (el.type === 'text') list.add(fnt(el.font));
@@ -1897,14 +1899,14 @@ function renderCI(box) {
   <h3>Für KI & SEO</h3>${ta('tone', 'Tonalität')}${ta('audience', 'Zielgruppe')}${ta('keywords', 'Stamm-Keywords (Komma)', 3)}${ta('hashtags', 'Stamm-Hashtags', 3)}
   <h3>CI sichern &amp; laden</h3><p class="hint">Deine CI (Farben, Schriften, Texte, Logos) liegt nur in diesem Browser, nicht im Code. Mit der Datei stellst du sie nach dem Löschen der Browserdaten oder auf einem anderen Gerät wieder her. Die Datei nie öffentlich ablegen.</p>
   <div class="row" style="flex-wrap:wrap"><button class="btn sm" data-ci-exp="1">CI als Datei sichern</button><button class="btn sm" data-ci-imp="1">CI aus Datei laden</button></div>
-  <div class="row" style="margin-top:12px"><button class="btn sm" data-ci-reset="1">Auf Startwerte zurücksetzen</button></div>`;
+  <div class="row" style="margin-top:12px"><button class="btn sm" data-ci-reset="1">Auf Startwerte zurücksetzen</button>${Object.keys(P).length > 1 ? '<button class="btn sm danger" data-ci-del="1">Profil löschen</button>' : ''}</div>`;
 }
 let ciT; const saveP = () => { clearTimeout(ciT); ciT = setTimeout(saveProfiles, 600); };
 side.addEventListener('input', e => {
   const t = e.target, p = prof();
   if (t.dataset.ps) { const g = t.dataset.ps[0], i = +t.dataset.ps[1], key = 'swoosh' + g; if (!/^#[0-9a-f]{6}$/i.test(t.value)) return; p[key] = (p[key] || []).slice(); p[key][i] = t.value; saveP(); return; }
   if (t.dataset.pc) { const v = t.value; if (!/^#[0-9a-f]{6}$/i.test(v)) return; p.colors[t.dataset.pc] = v; $$(`[data-pc="${t.dataset.pc}"]`).forEach(x => { if (x !== t) x.value = v; }); applyAccent(); renderStage(); renderInst(); saveP(); }
-  if (t.dataset.pk) { p[t.dataset.pk] = t.type === 'checkbox' ? t.checked : t.value; if (/font|headUpper/.test(t.dataset.pk)) { loadFonts().then(() => { S.doc.pages.forEach(pg => pg.els.forEach(fit)); renderStage(); }); if (t.dataset.pk === 'headUpper') S.doc.pages.forEach(pg => pg.els.filter(x => x.slot === 'headline').forEach(x => { x.upper = t.checked; fit(x); })); } S.doc.pages.forEach(pg => pg.els.forEach(fit)); renderStage(); saveP(); }
+  if (t.dataset.pk) { p[t.dataset.pk] = t.type === 'checkbox' ? t.checked : t.value; if (t.dataset.pk === 'short') { p.tab = t.value; renderInst(); } if (/font|headUpper/.test(t.dataset.pk)) { loadFonts().then(() => { S.doc.pages.forEach(pg => pg.els.forEach(fit)); renderStage(); }); if (t.dataset.pk === 'headUpper') S.doc.pages.forEach(pg => pg.els.filter(x => x.slot === 'headline').forEach(x => { x.upper = t.checked; fit(x); })); } S.doc.pages.forEach(pg => pg.els.forEach(fit)); renderStage(); saveP(); }
 });
 let logoTarget = null;
 const fileLogo = fileInput('image/*,.svg');
@@ -1933,7 +1935,8 @@ side.addEventListener('click', async e => {
   if (b.dataset.lgDel) { p[b.dataset.lgDel] = null; renderStage(); renderCI(side); saveProfiles(); }
   if (b.dataset.lgAuto) autoLight();
   if (b.dataset.lgCol) { S.extract = await extractColors(p.logo.src, 6); gotoTab('col'); }
-  if (b.dataset.ciReset) { const keep = { logo: p.logo, logoLight: p.logoLight, palette: p.palette }; P[S.inst] = Object.assign(JSON.parse(JSON.stringify(DEF[S.inst])), keep); setInst(S.inst); saveProfiles(); }
+  if (b.dataset.ciReset) { const keep = { logo: p.logo, logoLight: p.logoLight, palette: p.palette }; P[S.inst] = Object.assign(BLANK(p.short || NEWNAME), keep); setInst(S.inst); saveProfiles(); }
+  if (b.dataset.ciDel) { if (!confirm('Profil „' + p.short + '“ mit Farben und Logos wirklich löschen?')) return; delete P[S.inst]; setInst(firstInst()); saveProfiles(); }
   if (b.dataset.ciExp) { try { await ciExport(); } catch (err) { toast('CI konnte nicht gesichert werden.'); } }
   if (b.dataset.ciImp) fileCI.click();
 });
@@ -1950,24 +1953,26 @@ const HEX6 = /^#[0-9a-f]{6}$/i;
 async function ciImport(d) {
   if (!d || d.app !== 'oeffikoje-ci' || !d.P || typeof d.P !== 'object') throw new Error('keine CI-Datei');
   let n = 0;
-  for (const k of Object.keys(DEF)) {
+  for (const k of Object.keys(d.P).filter(x => /^[a-z0-9_-]{1,24}$/i.test(x)).slice(0, 12)) {
     const sp = d.P[k]; if (!sp || typeof sp !== 'object') continue;
-    const q = JSON.parse(JSON.stringify(DEF[k]));
-    for (const f of Object.keys(DEF[k])) {
+    const B0 = BLANK(NEWNAME), q = BLANK(NEWNAME);
+    for (const f of Object.keys(B0)) {
       if (!(f in sp) || f === 'logo' || f === 'logoLight' || f === 'colors') continue;
-      const v = sp[f], dv = DEF[k][f];
+      const v = sp[f], dv = B0[f];
       if (f === 'palette') { if (Array.isArray(v)) q[f] = v.filter(c => HEX6.test(c)).slice(0, 40); }
       else if (f === 'swooshA' || f === 'swooshB') { if (Array.isArray(v) && v.length === 3 && v.every(c => HEX6.test(c))) q[f] = v.slice(); }
       else if (f === 'fontHead' || f === 'fontBody') { if (FONTS.includes(v)) q[f] = v; }
       else if (typeof dv === 'boolean') { if (typeof v === 'boolean') q[f] = v; }
       else if (typeof dv === 'string') { if (typeof v === 'string') q[f] = v.slice(0, 600); }
     }
-    for (const t of Object.keys(DEF[k].colors)) if (HEX6.test(sp.colors?.[t] || '')) q.colors[t] = sp.colors[t];
+    for (const t of Object.keys(B0.colors)) if (HEX6.test(sp.colors?.[t] || '')) q.colors[t] = sp.colors[t];
     for (const f of ['logo', 'logoLight']) { const l = sp[f]; if (l && typeof l.src === 'string' && /^data:image\//.test(l.src)) { try { const bl = await (await fetch(l.src)).blob(); q[f] = { src: await storeBlob(bl, l.src), w: +l.w || 0, h: +l.h || 0 }; } catch (e) { } } }
     P[k] = q; n++;
   }
   if (!n) throw new Error('leer');
-  setInst(S.inst); renderCI(side); await saveProfiles(); toast('CI geladen (' + n + ' Profile)');
+  if (P.p1 && !('p1' in d.P) && JSON.stringify(P.p1) === JSON.stringify(BLANK(NEWNAME))) delete P.p1;
+  if (!(S.inst in P)) S.inst = firstInst();
+  setInst(S.inst); renderCI(side); await saveProfiles(); toast('CI geladen: ' + n + (n === 1 ? ' Profil' : ' Profile'));
 }
 const fileCI = fileInput('.json,application/json');
 fileCI.addEventListener('change', async () => { const f = fileCI.files[0]; if (!f) return; try { await ciImport(JSON.parse(await f.text())); } catch (err) { toast('Das ist keine gültige CI-Datei.'); } fileCI.value = ''; });
@@ -2981,11 +2986,12 @@ async function saveProfiles() {
   if (!LS.set('oeffi-profiles', data) && !(DB && UID)) toast('CI konnte nicht gespeichert werden (Logo zu groß?)');
 }
 function mergeProfiles(saved) {
-  if (!saved || !saved.P) return;
-  for (const k of Object.keys(DEF)) if (saved.P[k]) {
-    const sp = JSON.parse(JSON.stringify(saved.P[k]));
-    P[k] = Object.assign(JSON.parse(JSON.stringify(DEF[k])), sp, { colors: Object.assign({}, DEF[k].colors, sp.colors || {}) });
-  }
+  if (!saved || !saved.P || typeof saved.P !== 'object') return;
+  const keys = Object.keys(saved.P).filter(k => /^[a-z0-9_-]{1,24}$/i.test(k) && saved.P[k] && typeof saved.P[k] === 'object');
+  if (!keys.length) return;
+  P = {};
+  for (const k of keys) { const sp = JSON.parse(JSON.stringify(saved.P[k])), b = BLANK(NEWNAME); P[k] = Object.assign(b, sp, { colors: Object.assign({}, b.colors, sp.colors || {}) }); }
+  if (!(S.inst in P)) S.inst = firstInst();
 }
 const projCol = () => DB && UID ? DB.doc(`data/users/${UID}/store`).collection('projects') : null;
 async function listProjects() { const c = projCol(); if (c) { try { const s = await c.orderBy('updated', 'desc').limit(200).get(); return s.docs.map(d => ({ id: d.id, ...d.data() })); } catch (e) { } } return LS.get('oeffi-projects') || []; }
@@ -3010,7 +3016,7 @@ async function saveProject() {
 function migrate(doc) { if (!doc.pages) doc = { w: doc.w, h: doc.h, tpl: doc.tpl, print: null, pages: [{ id: uid(), bg: doc.bg, els: doc.els || [] }] }; doc.pages.forEach(p => { p.id ||= uid(); p.els ||= []; }); return doc; }
 async function openProject(d) {
   for (const [k, v] of Object.entries(d.imgs || {})) { IMG[k] = v; loadImg(v.src).catch(() => { }); }
-  S.inst = d.inst in P ? d.inst : 'lsc'; S.fmt = d.fmt || 'ig45'; S.doc = migrate(d.doc); S.pg = 0; S.slots = Object.assign({ ...SAMPLE }, d.slots || {}); S.ai = d.ai || null; S.pid = d.id || null; S.pname = d.name || ''; S.sel = [];
+  S.inst = d.inst in P ? d.inst : firstInst(); S.fmt = d.fmt || 'ig45'; S.doc = migrate(d.doc); S.pg = 0; S.slots = Object.assign({ ...SAMPLE }, d.slots || {}); S.ai = d.ai || null; S.pid = d.id || null; S.pname = d.name || ''; S.sel = [];
   $('#fmt').value = (SCREEN[S.fmt] || PRINT[S.fmt]) ? S.fmt : 'custom'; updFmtLabel(); H.stack = []; H.i = -1;
   await Promise.all(Object.values(IMG).map(v => loadImg(v.src).catch(() => { })));
   setInst(S.inst); commit();
@@ -3060,9 +3066,10 @@ async function init() {
   $$('.brandicon').forEach(b => b.innerHTML = ICON_SVG);
   mergeProfiles(LS.get('oeffi-profiles'));
   const cur = LS.get('oeffi-current');
-  if (cur && cur.doc) { for (const [k, v] of Object.entries(cur.imgs || {})) IMG[k] = v; S.inst = cur.inst in P ? cur.inst : 'lsc'; S.fmt = cur.fmt || 'ig45'; S.doc = migrate(cur.doc); S.slots = Object.assign({ ...SAMPLE }, cur.slots || {}); S.ai = cur.ai || null; S.pname = cur.name || ''; S.doc.pages.forEach(p => p.els = p.els.filter(e => e.type !== 'image' || !e.img || String(e.img).startsWith('ci:') || IMG[e.img])); }
+  if (cur && cur.doc) { for (const [k, v] of Object.entries(cur.imgs || {})) IMG[k] = v; S.inst = cur.inst in P ? cur.inst : firstInst(); S.fmt = cur.fmt || 'ig45'; S.doc = migrate(cur.doc); S.slots = Object.assign({ ...SAMPLE }, cur.slots || {}); S.ai = cur.ai || null; S.pname = cur.name || ''; S.doc.pages.forEach(p => p.els = p.els.filter(e => e.type !== 'image' || !e.img || String(e.img).startsWith('ci:') || IMG[e.img])); }
   else { const f = SCREEN.ig45; S.doc = { w: f.w, h: f.h, tpl: 'bericht', print: null, pages: [{ id: uid(), bg: 'ci:light', els: [] }] }; const t = buildTpl('bericht', f.w, f.h, S.slots); S.doc.pages[0].els = t.els; S.doc.pages[0].bg = t.bg; }
   $('#fmt').value = (SCREEN[S.fmt] || PRINT[S.fmt]) ? S.fmt : 'custom'; updFmtLabel(); applyAccent();
+  if (!LS.get('oeffi-profiles')) { S.tab = 'ci'; $$('#rail button').forEach(x => x.classList.toggle('on', x.dataset.tab === 'ci')); setTimeout(() => toast('Willkommen! Trage im Reiter CI dein Profil ein, lege mit + weitere an oder lade eine CI-Datei.', 7000), 600); }
   renderInst(); renderAll(); renderSide(); commit();
   loadFonts().then(() => { S.doc.pages.forEach(p => p.els.forEach(fit)); if (!cur) { const t = buildTpl('bericht', S.doc.w, S.doc.h, S.slots); page().els = t.els; } renderStage(); renderPages(); H.stack = []; H.i = -1; commit(); if (S.tab === 'tpl') renderSide(); });
   cap('downloads').then(d => { DL = d; });
