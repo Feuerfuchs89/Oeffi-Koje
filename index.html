@@ -158,6 +158,27 @@ details.sec{margin-top:16px;border:1px solid var(--line);border-radius:12px;padd
  .menu{top:auto;right:8px;left:8px;width:auto}#pages{right:auto;max-width:calc(100% - 28px);bottom:62px}
  .tools{grid-template-columns:1fr 1fr 1fr}
 }
+
+/* Seiten-Fenster: verschiebbar + einklappbar */
+button{touch-action:manipulation}
+#pages{flex-direction:column;align-items:stretch;gap:2px;overflow:visible;padding:3px 6px 5px}
+.pghead{display:flex;align-items:center;gap:6px;cursor:grab;touch-action:none;user-select:none;font-size:11.5px;font-weight:700;color:var(--mut);padding:2px 0}
+.pghead .pgt{flex:1;white-space:nowrap}
+.pghead button{width:28px;height:24px;border:0;border-radius:7px;background:var(--soft);color:var(--mut);font-size:12px;padding:0}
+.pgbody{display:flex;gap:4px;align-items:flex-end;overflow-x:auto;max-width:100%}
+#pages.fold .pgbody{display:none}
+/* Handy: kompakter Kopfbereich */
+@media (max-width:1000px){
+ .top{padding:6px 8px;gap:6px;margin:6px 6px 0}
+ .brand{font-size:0;margin:0;gap:0}.brandicon{width:32px;height:32px}
+ .top>*{order:5}.brand{order:0}.inst{order:1}#expBtn{order:2}.top select{order:3}
+ .inst{flex:1 1 150px;overflow-x:auto;scrollbar-width:none}.inst::-webkit-scrollbar{display:none}
+ .inst button{padding:6px 10px;flex:none;font-size:13px}
+ .top>.sp{display:none}
+ .top select{flex:1 1 140px;min-width:0;max-width:none;height:36px}
+ .ibtn{width:36px;height:36px}.btn.pri{min-height:36px;padding:0 12px}
+ .work{padding:6px;gap:8px}
+}
 </style>
 </head>
 <body>

@@ -776,15 +776,16 @@ function splitPath() {
 }
 
 /* ===== Seiten ===== */
+let PGFOLD = (() => { try { const v = localStorage.getItem('oeffi-pages-fold'); return v === null ? matchMedia('(max-width:1000px)').matches : v === '1'; } catch (e) { return false; } })();
 function renderPages() {
-  const box = $('#pages'); if (!box) return; const d = S.doc, th = 54, tw = Math.round(th * d.w / d.h);
+  const box = $('#pages'); if (!box) return; box.classList.toggle('fold', PGFOLD); const d = S.doc, th = 54, tw = Math.round(th * d.w / d.h);
   const label = i => d.pages.length === 2 && isPrint() ? (i ? 'Rückseite' : 'Vorderseite') : 'Seite ' + (i + 1);
-  box.innerHTML = d.pages.map((pg, i) => `<button class="pg${i === S.pg ? ' on' : ''}" data-pg="${i}" title="${label(i)}"><svg viewBox="0 0 ${d.w} ${d.h}" width="${Math.min(tw, 120)}" height="${th}" style="${col(pg.bg) ? '' : 'background:var(--checker)'}">${pageSvg(pg, 'thumb')}</svg><span>${label(i)}</span></button>`).join('')
-    + `<div class="pgact"><button data-pga="add" title="Neue Seite">＋</button><button data-pga="dup" title="Seite duplizieren">⧉</button><button data-pga="left" title="Nach links">‹</button><button data-pga="right" title="Nach rechts">›</button><button data-pga="del" title="Seite löschen">✕</button></div>`;
+  box.innerHTML = `<div class="pghead" title="Zum Verschieben ziehen · Doppeltippen = zurück an den Platz"><span class="grip">⋮⋮</span><span class="pgt">Seiten ${S.pg + 1}/${d.pages.length}</span><button data-pga="fold" title="${PGFOLD ? 'Ausklappen' : 'Einklappen'}" aria-label="${PGFOLD ? 'Seiten ausklappen' : 'Seiten einklappen'}">${PGFOLD ? '▴' : '▾'}</button></div><div class="pgbody">` + d.pages.map((pg, i) => `<button class="pg${i === S.pg ? ' on' : ''}" data-pg="${i}" title="${label(i)}"><svg viewBox="0 0 ${d.w} ${d.h}" width="${Math.min(tw, 120)}" height="${th}" style="${col(pg.bg) ? '' : 'background:var(--checker)'}">${pageSvg(pg, 'thumb')}</svg><span>${label(i)}</span></button>`).join('')
+    + `<div class="pgact"><button data-pga="add" title="Neue Seite">＋</button><button data-pga="dup" title="Seite duplizieren">⧉</button><button data-pga="left" title="Nach links">‹</button><button data-pga="right" title="Nach rechts">›</button><button data-pga="del" title="Seite löschen">✕</button></div></div>`;
 }
 $('#pages').addEventListener('click', e => {
   const b = e.target.closest('[data-pg]'); if (b) { S.pg = +b.dataset.pg; S.sel = []; renderAll(); return; }
-  const a = e.target.closest('[data-pga]')?.dataset.pga; if (!a) return; const d = S.doc;
+  const a = e.target.closest('[data-pga]')?.dataset.pga; if (!a) return; if (a === 'fold') { PGFOLD = !PGFOLD; try { localStorage.setItem('oeffi-pages-fold', PGFOLD ? '1' : '0'); } catch (er) { } renderPages(); return; } const d = S.doc;
   if (a === 'add') { d.pages.splice(S.pg + 1, 0, { id: uid(), bg: page().bg, els: [] }); S.pg++; }
   if (a === 'dup') { const c = JSON.parse(JSON.stringify(page())); c.id = uid(); c.els.forEach(x => { x.id = uid(); }); d.pages.splice(S.pg + 1, 0, c); S.pg++; }
   if (a === 'del') { if (d.pages.length < 2) { toast('Die letzte Seite bleibt'); return; } d.pages.splice(S.pg, 1); S.pg = Math.max(0, S.pg - 1); }
@@ -1885,7 +1886,7 @@ function renderCI(box) {
   const logoBox = (k, l) => `<div class="card"><h4>${l}${p[k] ? `<button class="btn sm" data-lg-del="${k}">Entfernen</button>` : ''}</h4>
     ${p[k] ? `<div style="background:${k === 'logoLight' ? esc(p.colors.primary) : '#fff'};border-radius:10px;padding:10px;display:grid;place-items:center"><img src="${esc(p[k].src)}" alt="" style="max-width:100%;max-height:70px"></div>` : '<p class="hint">Noch kein Logo.</p>'}
     <div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm" data-lg-up="${k}">Hochladen</button>${k === 'logoLight' && p.logo ? '<button class="btn sm" data-lg-auto="1">Aus farbigem Logo erzeugen</button>' : ''}${k === 'logo' && p.logo ? '<button class="btn sm" data-lg-col="1">Farben übernehmen</button>' : ''}</div></div>`;
-  box.innerHTML = `<h2>CI: ${esc(p.short)}</h2><p class="hint">Gilt sofort für alle Designs dieser Institution.</p>
+  box.innerHTML = `<h2 class="ph"><span>CI: ${esc(p.short)}</span><button class="btn sm danger" data-ci-del="1">Profil löschen</button></h2><p class="hint">Gilt sofort für alle Designs dieser Institution.</p>
   ${logoBox('logo', 'Logo farbig (für helle Flächen)')}
   <label class="ck"><input type="checkbox" id="rmWhite" checked> Weißen Hintergrund beim Hochladen entfernen</label>
   ${logoBox('logoLight', 'Logo hell (für dunkle Flächen)')}
@@ -1899,7 +1900,7 @@ function renderCI(box) {
   <h3>Für KI & SEO</h3>${ta('tone', 'Tonalität')}${ta('audience', 'Zielgruppe')}${ta('keywords', 'Stamm-Keywords (Komma)', 3)}${ta('hashtags', 'Stamm-Hashtags', 3)}
   <h3>CI sichern &amp; laden</h3><p class="hint">Deine CI (Farben, Schriften, Texte, Logos) liegt nur in diesem Browser, nicht im Code. Mit der Datei stellst du sie nach dem Löschen der Browserdaten oder auf einem anderen Gerät wieder her. Die Datei nie öffentlich ablegen.</p>
   <div class="row" style="flex-wrap:wrap"><button class="btn sm" data-ci-exp="1">CI als Datei sichern</button><button class="btn sm" data-ci-imp="1">CI aus Datei laden</button></div>
-  <div class="row" style="margin-top:12px"><button class="btn sm" data-ci-reset="1">Auf Startwerte zurücksetzen</button>${Object.keys(P).length > 1 ? '<button class="btn sm danger" data-ci-del="1">Profil löschen</button>' : ''}</div>`;
+  <div class="row" style="margin-top:12px"><button class="btn sm" data-ci-reset="1">Auf Startwerte zurücksetzen</button></div>`;
 }
 let ciT; const saveP = () => { clearTimeout(ciT); ciT = setTimeout(saveProfiles, 600); };
 side.addEventListener('input', e => {
@@ -1936,7 +1937,7 @@ side.addEventListener('click', async e => {
   if (b.dataset.lgAuto) autoLight();
   if (b.dataset.lgCol) { S.extract = await extractColors(p.logo.src, 6); gotoTab('col'); }
   if (b.dataset.ciReset) { const keep = { logo: p.logo, logoLight: p.logoLight, palette: p.palette }; P[S.inst] = Object.assign(BLANK(p.short || NEWNAME), keep); setInst(S.inst); saveProfiles(); }
-  if (b.dataset.ciDel) { if (!confirm('Profil „' + p.short + '“ mit Farben und Logos wirklich löschen?')) return; delete P[S.inst]; setInst(firstInst()); saveProfiles(); }
+  if (b.dataset.ciDel) { if (!confirm('Profil „' + p.short + '“ mit Farben und Logos wirklich löschen?')) return; delete P[S.inst]; if (!Object.keys(P).length) P['p' + uid()] = BLANK(NEWNAME); setInst(firstInst()); saveProfiles(); toast('Profil gelöscht'); }
   if (b.dataset.ciExp) { try { await ciExport(); } catch (err) { toast('CI konnte nicht gesichert werden.'); } }
   if (b.dataset.ciImp) fileCI.click();
 });
@@ -2698,19 +2699,19 @@ async function renderVideo(doc, o, prog) {
 
 /* Schwebende Fenster verschiebbar (Position wird gemerkt) */
 function makeDraggable(el, handleSel, key) {
-  const restore = () => { try { const p = JSON.parse(localStorage.getItem('oeffi-pos-' + key)); if (!p) return; const wr = wrap.getBoundingClientRect(); el.style.left = clamp(p.x, 0, Math.max(0, wr.width - 60)) + 'px'; el.style.top = clamp(p.y, 0, Math.max(0, wr.height - 40)) + 'px'; el.style.right = 'auto'; el.dataset.moved = '1'; } catch (e) { } };
+  const restore = () => { try { const p = JSON.parse(localStorage.getItem('oeffi-pos-' + key)); if (!p) return; const wr = wrap.getBoundingClientRect(); el.style.left = clamp(p.x, 0, Math.max(0, wr.width - 60)) + 'px'; el.style.top = clamp(p.y, 0, Math.max(0, wr.height - 40)) + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; el.dataset.moved = '1'; } catch (e) { } };
   restore();
   el.addEventListener('pointerdown', e => {
     const h = e.target.closest(handleSel); if (!h || e.target.closest('button:not(.grip)')) return;
     e.preventDefault(); e.stopPropagation(); const wr = wrap.getBoundingClientRect(), r = el.getBoundingClientRect(), ox = e.clientX - r.left, oy = e.clientY - r.top;
     el.classList.add('dragging'); h.setPointerCapture?.(e.pointerId);
-    const mv = ev => { const x = clamp(ev.clientX - wr.left - ox, 0, wr.width - r.width), y = clamp(ev.clientY - wr.top - oy, 0, Math.max(0, wr.height - Math.min(r.height, wr.height - 40))); el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto'; el.dataset.moved = '1'; };
+    const mv = ev => { const x = clamp(ev.clientX - wr.left - ox, 0, wr.width - r.width), y = clamp(ev.clientY - wr.top - oy, 0, Math.max(0, wr.height - Math.min(r.height, wr.height - 40))); el.style.left = x + 'px'; el.style.top = y + 'px'; el.style.right = 'auto'; el.style.bottom = 'auto'; el.dataset.moved = '1'; };
     const up = () => { el.classList.remove('dragging'); window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); try { localStorage.setItem('oeffi-pos-' + key, JSON.stringify({ x: parseFloat(el.style.left), y: parseFloat(el.style.top) })); } catch (e) { } };
     window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
   });
-  el.addEventListener('dblclick', e => { if (!e.target.closest(handleSel) || e.target.closest('button')) return; el.style.left = el.style.top = el.style.right = ''; delete el.dataset.moved; try { localStorage.removeItem('oeffi-pos-' + key); } catch (er) { } placeBars(); });
+  el.addEventListener('dblclick', e => { if (!e.target.closest(handleSel) || e.target.closest('button')) return; el.style.left = el.style.top = el.style.right = el.style.bottom = ''; delete el.dataset.moved; try { localStorage.removeItem('oeffi-pos-' + key); } catch (er) { } placeBars(); });
 }
-makeDraggable(layPop, '.lphead', 'lay'); makeDraggable(actbar, '.grip', 'act');
+makeDraggable(layPop, '.lphead', 'lay'); makeDraggable(actbar, '.grip', 'act'); makeDraggable($('#pages'), '.pghead', 'pages');
 
 /* ===== Canvas-Rendering ===== */
 function rr(x, w, h, r) { r = Math.min(r || 0, w / 2, h / 2); x.beginPath(); if (x.roundRect) x.roundRect(0, 0, w, h, r); else x.rect(0, 0, w, h); }
