@@ -1358,6 +1358,7 @@ function applyTpl(name) {
   if (t.pages) { S.doc.pages = t.pages.map(p => ({ id: uid(), bg: p.bg, els: p.els })); S.pg = 0; }
   else { if (S.doc.pages.length > 1 && /karussell|visitenkarte|vk_stil/.test(S.doc.tpl || '')) { S.doc.pages = [page()]; S.pg = 0; } page().els = t.els; page().bg = t.bg; }
   S.doc.tpl = name; S.sel = []; renderAll(); commit(); if (S.tab === 'tpl') renderSide();
+  try { trackUse(name); lesbarCurrent(true); } catch (e) { }
 }
 
 /* ===== Format ===== */
@@ -1412,7 +1413,7 @@ const NATIVE_FMT = { '1080x1350': 'ig45', '1080x1080': 'ig11', '1080x1920': 'sto
 const ASP_N = { ig45: '4:5', ig11: '1:1', story: '9:16', ru: 'Roll-up', dl: 'DIN lang', bn3: 'Banner 3:1', yt: '16:9', vk: 'Visitenkarte' };
 function renderTpls(box) {
   syncSlots(); const d = S.doc, cat = S.tplCat || 'alle';
-  const list = TPLS.filter(t => cat === 'alle' || t[2] === cat);
+  const list = cat === 'top' ? topTpls(40) : TPLS.filter(t => cat === 'alle' || t[2] === cat);
   box.innerHTML = `<h2>Vorlagen</h2><p class="hint">${TPLS.length} Vorlagen im Design von <b>${esc(prof().short)}</b>, gerade für ${esc(fmtName())}. Texte und Fotos wandern mit.</p>
   <div class="hsearch"><input type="search" id="tplQ" placeholder="Vorlage suchen, z. B. Termin, Zitat, Ergebnis …" value="${esc(S.tplQ || '')}" autocomplete="off"></div>
   <div class="chips" style="margin-bottom:12px">${CATS.map(([k, n]) => `<button class="chip${cat === k ? ' on' : ''}" data-tcat="${k}">${n}</button>`).join('')}</div>
@@ -1671,7 +1672,7 @@ function renderProps() {
     const pg = page(), pr = S.doc.print;
     props.innerHTML = `<h2>Seite ${S.pg + 1}</h2><p class="hint">${esc(fmtName())} · ${pr ? `${fmtMM(pr.wmm)} × ${fmtMM(pr.hmm)} + ${pr.bleed} mm Beschnitt` : `${S.doc.w} × ${S.doc.h} px`}</p>
     ${sec('bg', 'Hintergrund', `${swatches('bg', pg.bg, true)}<p class="hint">„Keine“ = transparent (PNG mit Transparenz).</p>`)}
-    ${sec('quick', 'Schnell', `<div class="chips"><button class="chip" data-quick="tpl">Vorlage wählen</button><button class="chip" data-quick="ki">Texte mit KI</button><button class="chip" data-quick="photo">Foto einfügen</button><button class="chip" data-quick="druck">Druck & Auftrag</button></div>`)}
+    ${sec('quick', 'Schnell', `<div class="chips"><button class="chip" data-quick="tpl">Vorlage wählen</button><button class="chip" data-quick="ki">Texte mit KI</button><button class="chip" data-quick="photo">Foto einfügen</button><button class="chip" data-lesbar="1">Lesbarkeit prüfen</button><button class="chip" data-quick="druck">Druck & Auftrag</button></div>`)}
     <p class="foot">Klick = auswählen, Umschalt+Klick = mehrere, Ziehen auf leerer Fläche = Rahmen aufziehen. Ecken = Größe (Umschalt: frei), runder Griff = drehen. Strg+G gruppiert, Strg+C/V kopiert, Entf löscht.</p>`;
     return;
   }
@@ -2264,7 +2265,7 @@ side.addEventListener('click', async e => {
   if (b.id === 'crHtml') copyText(CR.texts.homepage.html, b);
   if (b.id === 'crTexts') saveFile(packName() + '_texte.txt', textPack().replace(/\n/g, '\r\n'));
   if (b.dataset.cropen) openVariant(CR.variants[+b.dataset.cropen]);
-  if (b.dataset.crpng) { const v = CR.variants[+b.dataset.crpng]; const c = await renderCanvas({ doc: v, pg: 0, scale: 1 }); saveFile(`${packName()}_${v.fmt}_${v.k}.png`, await toBlob(c, 'image/png')); }
+  if (b.dataset.crpng) { const v = CR.variants[+b.dataset.crpng]; if (LESBAR.on) await readabilityPass(v); const c = await renderCanvas({ doc: v, pg: 0, scale: 1 }); saveFile(`${packName()}_${v.fmt}_${v.k}.png`, await toBlob(c, 'image/png')); }
   if (b.id === 'crZip') zipAll(b);
 });
 const packName = () => slugify(P[S.inst].short + ' ' + (CR.texts?.grafik?.headline || 'beitrag')).slice(0, 50);
@@ -2299,12 +2300,13 @@ function openVariant(v) {
   setFormat(v.fmt);
   const t = buildVariant(v); S.doc.pages = t.pages.map(p => ({ id: uid(), bg: p.bg, els: p.els })); S.pg = 0;
   renderAll(); commit(); toast('Design übernommen – jetzt frei bearbeiten');
+  try { trackUse(v.k); lesbarCurrent(true); } catch (e) { }
 }
 async function zipAll(btn) {
   btn.disabled = true; const o = btn.textContent; btn.textContent = 'Erstelle …'; await tick();
   try {
     const files = [], base = packName();
-    for (const v of CR.variants) { const c = await renderCanvas({ doc: v, pg: 0, scale: 1, opaque: true }); files.push({ name: `${base}_${v.fmt}_${v.k}.png`, data: await blobBytes(await toBlob(c, 'image/png')) }); if (v.pages.length > 1) for (let i = 1; i < v.pages.length; i++) { const c2 = await renderCanvas({ doc: v, pg: i, scale: 1, opaque: true }); files.push({ name: `${base}_${v.fmt}_${v.k}_s${i + 1}.png`, data: await blobBytes(await toBlob(c2, 'image/png')) }); } await tick(); }
+    for (const v of CR.variants) { if (LESBAR.on) await readabilityPass(v); const c = await renderCanvas({ doc: v, pg: 0, scale: 1, opaque: true }); files.push({ name: `${base}_${v.fmt}_${v.k}.png`, data: await blobBytes(await toBlob(c, 'image/png')) }); if (v.pages.length > 1) for (let i = 1; i < v.pages.length; i++) { const c2 = await renderCanvas({ doc: v, pg: i, scale: 1, opaque: true }); files.push({ name: `${base}_${v.fmt}_${v.k}_s${i + 1}.png`, data: await blobBytes(await toBlob(c2, 'image/png')) }); } await tick(); }
     files.push({ name: `${base}_texte.txt`, data: textPack().replace(/\n/g, '\r\n') });
     if (CR.texts?.homepage?.html) files.push({ name: `${base}_artikel.html`, data: `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${esc(CR.texts.homepage.titel || '')}</title><meta name="description" content="${esc(CR.texts.seo?.meta_beschreibung || '')}"></head><body><h1>${esc(CR.texts.homepage.titel || '')}</h1>${sanitizeHTML(CR.texts.homepage.html).innerHTML}</body></html>` });
     await saveFile(base + '_paket.zip', OeffiPptx.zip(files));
@@ -2492,12 +2494,12 @@ side.addEventListener('click', async e => {
   if (b.dataset.plcopy) copyText(PLAN.items[+b.dataset.plcopy].text, b);
   if (b.id === 'plCopy') copyText(planText(), b);
   if (b.dataset.plopen) { openVariant(PLAN.items[+b.dataset.plopen]); }
-  if (b.dataset.plpng) { const v = PLAN.items[+b.dataset.plpng]; const c = await renderCanvas({ doc: v, pg: 0, scale: 1, opaque: true }); saveFile(planName(v) + '.png', await toBlob(c, 'image/png')); }
+  if (b.dataset.plpng) { const v = PLAN.items[+b.dataset.plpng]; if (LESBAR.on) await readabilityPass(v); const c = await renderCanvas({ doc: v, pg: 0, scale: 1, opaque: true }); saveFile(planName(v) + '.png', await toBlob(c, 'image/png')); }
   if (b.id === 'plZip') {
     b.disabled = true; b.textContent = 'Erstelle …'; await tick();
     try {
       const files = [];
-      for (const v of PLAN.items) { const c = await renderCanvas({ doc: v, pg: 0, scale: 1, opaque: true }); files.push({ name: planName(v) + '.png', data: await blobBytes(await toBlob(c, 'image/png')) }); await tick(); }
+      for (const v of PLAN.items) { if (LESBAR.on) await readabilityPass(v); const c = await renderCanvas({ doc: v, pg: 0, scale: 1, opaque: true }); files.push({ name: planName(v) + '.png', data: await blobBytes(await toBlob(c, 'image/png')) }); await tick(); }
       const csv = '﻿Datum;Typ;Format;Termin;Datei;Text\r\n' + PLAN.items.map(v => [fmtD(v.when), v.typ, v.fmt, v.ev ? v.ev.title : '', planName(v) + '.png', v.text].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\r\n');
       files.push({ name: 'postingplan.csv', data: csv }, { name: 'postingplan.txt', data: planText().replace(/\n/g, '\r\n') }, { name: 'postingplan.ics', data: planICS() });
       await saveFile(slugify(prof().short) + '_wochenplan.zip', OeffiPptx.zip(files));
@@ -2659,7 +2661,7 @@ function videoDialog(doc) {
   });
 }
 async function renderVideo(doc, o, prog) {
-  const mime = VMIME(); if (!mime) throw new Error('Video-Aufnahme wird nicht unterstützt');
+  const mime = VMIME(); if (!mime) throw new Error('Video-Aufnahme wird nicht unterstützt'); if (LESBAR.on) await readabilityPass(doc);
   const sc = Math.min(1, 1920 / Math.max(doc.w, doc.h)), W = Math.round(doc.w * sc / 2) * 2, H = Math.round(doc.h * sc / 2) * 2;
   const part = async (i, a, b, bg) => { const pg = doc.pages[i]; return renderCanvas({ doc: { ...doc, print: null, pages: [{ ...pg, els: pg.els.slice(a, b), bg: bg ? pg.bg : 'transparent' }] }, pg: 0, scale: sc, opaque: bg }); };
   const segs = [];
@@ -3000,7 +3002,7 @@ function renderHome(box) {
   const p = prof();
   box.innerHTML = `<h2>Ahoi${p.short && p.short !== NEWNAME ? ', ' + esc(p.short) : ''}!</h2><p class="hint">Was möchtest du heute gestalten?</p>
   <div class="hsearch"><input type="search" id="homeQ" placeholder="Suchen: Vorlage, Element, Funktion …" autocomplete="off"></div><div id="homeRes"></div>
-  <div class="htiles">${HOME_TILES.map(([k, t, d, ic]) => `<button class="htile" data-home="${k}"><svg viewBox="0 0 24 24">${ic}</svg><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+  <div class="htiles">${HOME_TILES.map(([k, t, d, ic]) => `<button class="htile" data-home="${k}"><svg viewBox="0 0 24 24">${ic}</svg><b>${t}</b><span>${d}</span></button>`).join('')}</div>${topHTML()}
   <h3>Gut zu wissen</h3><ul class="htips"><li>Element anklicken → direkt darüber erscheint die Leiste für Ebenen, Duplizieren und Löschen.</li><li><b>Neu würfeln</b> oben rechts auf der Arbeitsfläche mischt Farben, Muster und Anordnung.</li><li>Mehrere Fotos auf die Arbeitsfläche ziehen = je Foto eine Seite im gleichen Design.</li><li>Taste <kbd>?</kbd> zeigt alle Tastenkürzel.</li></ul>`;
 }
 function homeSearch(q) {
@@ -3173,6 +3175,135 @@ function planICS() {
 }
 side.addEventListener('click', e => { const b = e.target.closest('#plIcs'); if (!b) return; if (!PLAN.items.length) return; saveFile(slugify(prof().short || 'oeffikoje') + '_postingplan.ics', new Blob([planICS()], { type: 'text/calendar' })); toast('Kalenderdatei fertig – öffnen, dann landen die Termine im Kalender', 5000); });
 side.addEventListener('change', e => { if (e.target.id === 'plTime') PLAN.time = e.target.value || '18:00'; });
+
+/* ===== Lesbarkeit: Kontrast und Mindestgröße automatisch sichern ===== */
+const hexRGB = h => { h = String(h || '').replace('#', ''); if (h.length === 3) h = h.replace(/./g, c => c + c); const n = parseInt(h.slice(0, 6), 16); return isNaN(n) ? null : [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const lumRGB = ([r, g, b]) => { const f = v => (v /= 255) <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+const contrastL = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+const MARKER_FONTS = /Permanent Marker|Rubik Dirt|Caveat/;
+const fontOf = el => el.font === 'ci:head' ? prof().fontHead : el.font === 'ci:body' ? prof().fontBody : el.font || prof().fontBody;
+const LESBAR = { on: (() => { try { return localStorage.getItem('oeffi-lesbar') !== '0'; } catch (e) { return true; } })() };
+async function readabilityPass(doc, opts = {}) {
+  let fixed = 0; const short = Math.min(doc.w, doc.h);
+  for (let pi = 0; pi < doc.pages.length; pi++) {
+    const pg = doc.pages[pi], texts = pg.els.filter(e => e.type === 'text' && !e.hidden && String(e.text || '').trim()); if (!texts.length) continue;
+    /* 1. Mindestgröße – Pinselschriften brauchen mehr */
+    for (const t of texts) { const min = short * (MARKER_FONTS.test(fontOf(t)) ? .03 : .021); if (t.size < min && !t.fitOne && !t.gid && !t.hl && !(t.ls > 0)) { t.size = r1(min); if (t.size0 != null) t.size0 = t.size; fit(t); fixed++; } }
+    /* 2. Kontrast gegen das, was wirklich darunter liegt */
+    const sc = Math.min(.4, 480 / Math.max(doc.w, doc.h)); let cv, data;
+    try { cv = await renderCanvas({ doc: { ...doc, print: null, pages: [{ ...pg, els: pg.els.filter(e => e.type !== 'text').map(e => e.type === 'image' && !e.img && !e.tex ? { ...e, type: 'rect', fill: '#6E7378', r: 0 } : e) }] }, pg: 0, scale: sc, opaque: true }); data = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height); } catch (e) { continue; }
+    for (const t of texts) {
+      if (t.color == null) continue; const fg = hexRGB(col(t.color)); if (!fg) continue; const lf = lumRGB(fg);
+      if (t.hl && (t.hl.a ?? 1) > .6) { const hb = hexRGB(col(t.hl.c)); if (hb && contrastL(lf, lumRGB(hb)) < 3) { t.color = lumRGB(hb) > .35 ? '#141414' : '#ffffff'; fixed++; } continue; }
+      const x0 = Math.max(0, Math.floor(t.x * sc)), y0 = Math.max(0, Math.floor(t.y * sc)), x1 = Math.min(cv.width, Math.ceil((t.x + t.w) * sc)), y1 = Math.min(cv.height, Math.ceil((t.y + t.h) * sc));
+      if (x1 - x0 < 2 || y1 - y0 < 2) continue;
+      let n = 0, bad = 0, sum = 0, sum2 = 0; const step = Math.max(1, Math.floor(Math.sqrt((x1 - x0) * (y1 - y0) / 1500)));
+      for (let y = y0; y < y1; y += step) for (let x = x0; x < x1; x += step) { const i = (y * cv.width + x) * 4, L = lumRGB([data.data[i], data.data[i + 1], data.data[i + 2]]); n++; sum += L; sum2 += L * L; if (contrastL(lf, L) < 2.6) bad++; }
+      if (!n) continue; const mean = sum / n, varL = Math.max(0, sum2 / n - mean * mean), share = bad / n, hasSh = t.sh && (t.sh.a ?? 0) >= .3, hasTs = t.ts && t.ts.w > 0;
+      const limit = hasSh || hasTs ? .55 : .22; if (share <= limit) continue;
+      const neutral = ['#ffffff', '#141414', '#111111', '#000000', '#1d1d1d', '#222222'].includes(String(col(t.color)).toLowerCase()) || ['ci:dark', 'ci:light'].includes(t.color);
+      const darkBg = mean < .3, cWhite = contrastL(1, mean), cDark = contrastL(lumRGB([20, 20, 20]), mean);
+      if (neutral || contrastL(lf, mean) < 1.8) { t.color = cWhite >= cDark ? '#ffffff' : '#141414'; }
+      if (varL > .015 || share > .5 || !neutral) { const light = lumRGB(hexRGB(col(t.color)) || [255, 255, 255]) > mean || mean < .3; t.sh = light ? { x: 0, y: Math.max(2, t.size * .05), b: Math.max(4, t.size * .14), c: '#000000', a: .6 } : { x: 0, y: 0, b: Math.max(4, t.size * .18), c: '#ffffff', a: .85 }; }
+      if (darkBg && !neutral && contrastL(lf, mean) < 2.2) t.color = '#ffffff';
+      fixed++;
+    }
+  }
+  return fixed;
+}
+async function lesbarCurrent(silent) {
+  if (!LESBAR.on && silent) return; const n = await readabilityPass(S.doc);
+  if (n) { renderStage(); commit(); renderProps(); }
+  if (!silent || n) toast(n ? `Lesbarkeit: ${n} Text${n === 1 ? '' : 'e'} verbessert (Kontrast/Größe)` : 'Alle Texte gut lesbar ✓', 2600);
+}
+props.addEventListener('click', e => { const b = e.target.closest('[data-lesbar]'); if (b) lesbarCurrent(false); });
+
+/* ===== Meistgenutzte Stile ===== */
+const USE = { get() { try { return JSON.parse(localStorage.getItem('oeffi-usage')) || {}; } catch (e) { return {}; } }, set(v) { try { localStorage.setItem('oeffi-usage', JSON.stringify(v)); } catch (e) { } } };
+function trackUse(k) { if (!k || !TPLS.some(t => t[0] === k)) return; const u = USE.get(); u[k] = { n: (u[k]?.n || 0) + 1, t: Date.now() }; USE.set(u); }
+function topTpls(n = 12) { const u = USE.get(); return TPLS.filter(t => u[t[0]]).sort((a, b) => (u[b[0]].n - u[a[0]].n) || (u[b[0]].t - u[a[0]].t)).slice(0, n); }
+CATS.splice(1, 0, ['top', '★ Meist genutzt']);
+function topHTML() {
+  const list = topTpls(6), u = USE.get(); if (!list.length) return '';
+  const d = S.doc; return `<h3>Deine meistgenutzten Stile</h3><div class="tpls topt">${list.map(([k, n]) => { let t; try { t = buildTpl(k, d.w, d.h, S.slots); } catch (e) { return ''; } const pg = t.pages ? t.pages[0] : t; return `<div class="tpl" data-hometpl="${k}" role="button" tabindex="0"><svg viewBox="0 0 ${d.w} ${d.h}" style="${col(pg.bg) ? '' : 'background:#fff'}">${pageSvg({ bg: pg.bg, els: pg.els }, 'thumb')}</svg><b>${esc(n)}</b><span class="tfmt">${u[k].n}× genutzt</span></div>`; }).join('')}</div>`;
+}
+side.addEventListener('click', e => { const t = e.target.closest('[data-hometpl]'); if (!t || S.tab !== 'home') return; applyTpl(t.dataset.hometpl); toast('Vorlage übernommen'); });
+
+/* ===== Noch mehr moderne Vorlagen ===== */
+const NEWT2 = [
+  ['magazin', 'Magazin-Cover', 'social', [1080, 1350]],
+  ['split_farbe', 'Split: Foto & Farbfläche', 'social', [1080, 1350]],
+  ['glas_karte', 'Glas-Karte auf Foto', 'social', [1080, 1350]],
+  ['grosse_zahl', 'Große Zahl, wenig Text', 'social', [1080, 1350]],
+  ['minimal', 'Minimal & elegant', 'social', [1080, 1350]],
+  ['diagonal', 'Diagonale Farbblöcke', 'social', [1080, 1350]],
+  ['sticker_wand', 'Foto mit Stickern', 'social', [1080, 1350]],
+  ['neon', 'Neon bei Nacht', 'social', [1080, 1350]],
+  ['zeitung', 'Vereinszeitung', 'druck', [1080, 1350]],
+  ['story_umfrage', 'Story: Umfrage', 'social', [1080, 1920]],
+  ['story_foto_text', 'Story: Foto & großer Text', 'social', [1080, 1920]],
+  ['yt_vs', 'YouTube: Vorher/Nachher', 'video', [1280, 720]]
+];
+STYLE_TPLS.push(...NEWT2); TPLS.splice(STYLE_TPLS.length - NEWT2.length, 0, ...NEWT2.map(t => [t[0], t[1], t[2], t[3]]));
+Object.assign(XTPL, {
+  magazin: ({ T, out, AC, brand1 }) => {
+    out.push(Object.assign(photo({ x: 0, y: 0, w: 1080, h: 1350 }), { full: true }), Object.assign(mk('rect', { x: 0, y: 0, w: 1080, h: 420, fill: '#000000', grad: { type: 'linear', angle: 270, c1: '#000000', a1: 0, c2: '#000000', a2: .65 }, name: 'Verlauf oben' }), { band: 'top' }), gradBottom(700, 650, .88));
+    out.push(T({ fitOne: true, text: brand1, font: 'Anton', size: 230, upper: true, color: '#ffffff', lh: .95, x: 40, y: 40, w: 1000, slot: 'brand1', name: 'Titelkopf', sh: { x: 0, y: 4, b: 14, c: '#000000', a: .45 } }));
+    out.push(mk('rect', { x: 870, y: 300, w: 170, h: 170, r: 85, fill: AC, rot: 10, name: 'Ausgabe-Kreis' }), T({ text: sv('number', 'Nr. 1'), font: 'Anton', size: 46, color: '#ffffff', x: 870, y: 352, w: 170, rot: 10, slot: 'number', name: 'Ausgabe' }));
+    out.push(T({ text: sv('label', 'Titelthema'), font: 'Montserrat', weight: 800, size: 34, upper: true, ls: 4, color: AC, align: 'left', x: 60, y: 930, w: 900, slot: 'label', name: 'Rubrik' }), T({ text: sv('headline', 'Unser Sommer auf dem Wasser'), font: 'Archivo Black', size: 84, upper: true, color: '#ffffff', align: 'left', lh: 1.02, x: 60, y: 985, w: 960, slot: 'headline', name: 'Überschrift' }), T({ text: sv('sub', 'Regatten, Jugendlager und ein neuer Kutter'), font: 'Montserrat', size: 36, weight: 600, color: '#ffffff', align: 'left', x: 60, y: 1200, w: 960, slot: 'sub', name: 'Unterzeile' })); return { bg: '#111111' };
+  },
+  split_farbe: ({ T, out, AC }) => {
+    out.push(photo({ x: 0, y: 0, w: 540, h: 1350, name: 'Foto' }), mk('rect', { x: 540, y: 0, w: 540, h: 1350, fill: 'ci:primary', name: 'Farbfläche' }), texEl('spritzer', { color: 'ci:accent', seed: 14, x: 760, y: 1000, w: 380, h: 380, name: 'Farbspritzer', op: .7 }));
+    out.push(T({ text: sv('label', 'Neu im Verein'), font: 'Montserrat', weight: 800, size: 30, upper: true, ls: 3, color: AC, align: 'left', x: 600, y: 140, w: 430, slot: 'label', name: 'Rubrik' }), T({ text: sv('headline', 'Segeln lernen ab 8 Jahren'), font: 'Archivo Black', size: 76, upper: true, color: '#ffffff', align: 'left', lh: 1.04, x: 600, y: 200, w: 440, slot: 'headline', name: 'Überschrift' }), mk('rect', { x: 600, y: 640, w: 90, h: 10, fill: AC, name: 'Strich' }), T({ text: sv('sub', 'Jeden Mittwoch am Hafen – Probetraining kostenlos.'), font: 'Montserrat', size: 36, weight: 600, color: '#ffffff', align: 'left', lh: 1.35, x: 600, y: 690, w: 430, slot: 'sub', name: 'Unterzeile' }), logoEl('ci:logoLight', 600, 1220, 70, 300));
+  },
+  glas_karte: ({ T, out, AC }) => {
+    out.push(Object.assign(photo({ x: 0, y: 0, w: 1080, h: 1350, fx: { blur: 6, b: 90 } }), { full: true }), Object.assign(mk('rect', { x: 0, y: 0, w: 1080, h: 1350, fill: '#000000', op: .25, name: 'Abdunkeln' }), { full: true }));
+    const g = uid(); out.push(mk('rect', { x: 90, y: 330, w: 900, h: 690, r: 48, fill: '#ffffff', op: .2, stroke: '#ffffff', sw: 2, gid: g, name: 'Glaskarte', sh: { x: 0, y: 20, b: 50, c: '#000000', a: .25 } }));
+    out.push(T({ text: sv('label', 'Save the Date'), font: 'Montserrat', weight: 800, size: 34, upper: true, ls: 3, color: '#141414', hl: { c: AC, a: 1, pad: 14, r: 10 }, x: 290, y: 400, w: 500, slot: 'label', name: 'Rubrik' }), T({ text: sv('headline', 'Saisonabschluss mit Grillen'), font: 'Archivo Black', size: 80, upper: true, color: '#ffffff', lh: 1.05, x: 150, y: 480, w: 780, slot: 'headline', name: 'Überschrift', sh: { x: 0, y: 3, b: 12, c: '#000000', a: .5 } }), T({ text: sv('sub', 'Sa 20.09. · ab 15 Uhr · Hafen'), font: 'Montserrat', size: 40, weight: 700, color: '#ffffff', x: 150, y: 820, w: 780, slot: 'sub', name: 'Unterzeile', sh: { x: 0, y: 2, b: 8, c: '#000000', a: .5 } }), logoEl('ci:logoLight', 0, 1200, 80, 320)); const lg = out[out.length - 1]; lg.x = (1080 - lg.w) / 2; return { bg: '#222222' };
+  },
+  grosse_zahl: ({ T, out, AC }) => {
+    out.push(T({ fitOne: true, text: sv('number', '25'), font: 'Anton', size: 760, color: 'ci:primary', lh: .9, x: 0, y: 60, w: 1080, slot: 'number', name: 'Große Zahl' }));
+    out.push(mk('rect', { x: 80, y: 820, w: 120, h: 14, fill: AC, name: 'Strich' }), T({ text: sv('headline', 'Jahre Seesport am See'), font: 'Archivo Black', size: 84, upper: true, align: 'left', lh: 1.02, color: '#141414', x: 80, y: 870, w: 920, slot: 'headline', name: 'Überschrift' }), T({ text: sv('sub', 'Danke an alle, die mitrudern, mitsegeln und mithelfen.'), font: 'Montserrat', size: 38, weight: 600, align: 'left', color: '#333333', lh: 1.35, x: 80, y: 1080, w: 820, slot: 'sub', name: 'Unterzeile' }), logoEl('ci:logo', 80, 1240, 64, 300)); return { bg: 'ci:light' };
+  },
+  minimal: ({ T, out }) => {
+    out.push(mk('rect', { x: 50, y: 50, w: 980, h: 1250, fill: null, stroke: 'ci:primary', sw: 3, name: 'Rahmen' }), mk('image', { x: 340, y: 170, w: 400, h: 400, mask: 'circle', img: S.slots.photo || null, slot: 'photo', name: 'Foto' }));
+    out.push(T({ text: sv('label', 'Einladung'), font: 'Montserrat', weight: 700, size: 30, upper: true, ls: 8, color: 'ci:accent', x: 100, y: 650, w: 880, slot: 'label', name: 'Rubrik' }), T({ fitOne: true, text: sv('headline', 'Mitgliederversammlung'), font: 'Playfair Display', size: 74, weight: 700, color: 'ci:primary', lh: 1.08, x: 100, y: 710, w: 880, slot: 'headline', name: 'Überschrift' }), mk('rect', { x: 500, y: 935, w: 80, h: 4, fill: 'ci:accent', name: 'Strich' }), T({ text: sv('sub', 'Freitag, 14. März · 19 Uhr · Vereinsheim'), font: 'Montserrat', size: 36, weight: 500, color: '#333333', x: 100, y: 975, w: 880, slot: 'sub', name: 'Unterzeile' }), logoEl('ci:logo', 0, 1160, 70, 300)); const lg = out[out.length - 1]; lg.x = (1080 - lg.w) / 2;
+  },
+  diagonal: ({ T, out, AC }) => {
+    out.push(unitPoly([[0, 0], [1, 0], [1, .38], [0, .62]], 'ci:primary', 0, 0, 1080, 1350, { name: 'Farbblock oben' }), unitPoly([[0, .66], [1, .42], [1, .5], [0, .74]], AC, 0, 0, 1080, 1350, { name: 'Akzentstreifen' }));
+    out.push(T({ text: sv('label', 'Achtung'), font: 'Montserrat', weight: 800, size: 34, upper: true, ls: 4, color: AC, align: 'left', x: 70, y: 110, w: 900, slot: 'label', name: 'Rubrik' }), T({ text: sv('headline', 'Neue Trainingszeiten ab April'), font: 'Archivo Black', size: 92, upper: true, color: '#ffffff', align: 'left', lh: 1.02, x: 70, y: 170, w: 900, slot: 'headline', name: 'Überschrift' }));
+    out.push(T({ text: sv('sub', 'Alle Gruppen und Zeiten findest du auf unserer Website.'), font: 'Montserrat', size: 42, weight: 700, color: '#141414', align: 'left', lh: 1.3, x: 70, y: 1060, w: 760, slot: 'sub', name: 'Unterzeile' }), logoEl('ci:logo', 70, 1240, 64, 300), slashEl(900, 1255, 120, 30, AC)); return { bg: '#ffffff' };
+  },
+  sticker_wand: ({ T, out, AC }) => {
+    out.push(Object.assign(photo({ x: 0, y: 0, w: 1080, h: 1350 }), { full: true }), gradBottom(900, 450, .7));
+    const st = (kind, x, y, s = 1) => stickerEls(kind, s).map(e => { e.x += x; e.y += y; return e; });
+    out.push(...st('neu', 760, 60, .95), ...st('tape', 70, 90, 1), ...st('swipe', 640, 1225, .8));
+    out.push(T({ text: sv('headline', 'Unser neuer Kutter ist da!'), font: 'Permanent Marker', size: 92, upper: true, color: '#ffffff', align: 'left', lh: 1.05, x: 60, y: 900, w: 960, slot: 'headline', name: 'Überschrift', sh: { x: 0, y: 4, b: 14, c: '#000000', a: .55 } }), logoEl('ci:logoLight', 60, 1240, 64, 280)); return { bg: '#111111' };
+  },
+  neon: ({ T, out, AC }) => {
+    const glow = c => ({ x: 0, y: 0, b: 26, c, a: .95 });
+    out.push(mk('ellipse', { x: -200, y: 800, w: 900, h: 900, fill: 'ci:secondary', op: .25, name: 'Leuchtfleck' }), mk('ellipse', { x: 600, y: -200, w: 800, h: 800, fill: AC, op: .18, name: 'Leuchtfleck' }));
+    out.push(T({ text: sv('label', 'Heute Nacht'), font: 'Montserrat', weight: 800, size: 36, upper: true, ls: 6, color: AC, x: 60, y: 300, w: 960, slot: 'label', name: 'Rubrik', sh: glow(AC) }), T({ fitOne: true, text: sv('headline', 'Nachtregatta'), font: 'Permanent Marker', size: 128, upper: true, color: '#ffffff', lh: 1, x: 40, y: 380, w: 1000, slot: 'headline', name: 'Überschrift', sh: glow(prof().colors.secondary) }), T({ text: sv('sub', 'Mit Lichtern, Musik und heißem Tee am Steg'), font: 'Montserrat', size: 40, weight: 700, color: '#ffffff', x: 120, y: 760, w: 840, slot: 'sub', name: 'Unterzeile' }), mk('rect', { x: 340, y: 950, w: 400, h: 100, r: 50, fill: null, stroke: AC, sw: 5, name: 'Rahmen', sh: glow(AC) }), T({ text: sv('cta', 'Sa · 21 Uhr'), font: 'Montserrat', size: 40, weight: 800, color: '#ffffff', x: 340, y: 975, w: 400, slot: 'cta', name: 'Zeit' }), logoEl('ci:logoLight', 0, 1220, 70, 300)); const lg = out[out.length - 1]; lg.x = (1080 - lg.w) / 2; return { bg: '#0B1020' };
+  },
+  zeitung: ({ T, out, AC }) => {
+    out.push(texEl('papier', { color: '#ffffff', seed: 6, x: 0, y: 0, w: 1080, h: 1350, name: 'Papier' }), T({ fitOne: true, text: sv('brand1', (prof().short || 'Vereinszeitung')), font: 'Playfair Display', size: 120, weight: 700, color: '#141414', x: 50, y: 50, w: 980, slot: 'brand1', name: 'Zeitungskopf' }), mk('rect', { x: 50, y: 210, w: 980, h: 4, fill: '#141414', name: 'Linie' }), T({ text: sv('label', 'Ausgabe Herbst 2027'), font: 'Montserrat', size: 26, weight: 700, upper: true, ls: 3, color: '#444444', x: 50, y: 226, w: 980, slot: 'label', name: 'Ausgabe' }), mk('rect', { x: 50, y: 270, w: 980, h: 2, fill: '#141414', name: 'Linie' }));
+    out.push(T({ text: sv('headline', 'Jugend holt den Landestitel'), font: 'Playfair Display', size: 84, weight: 700, color: '#141414', align: 'left', lh: 1.06, x: 50, y: 300, w: 980, slot: 'headline', name: 'Schlagzeile' }), photo({ x: 50, y: 530, w: 600, h: 520, fx: { gray: 100, c: 110 }, name: 'Foto' }), T({ text: sv('sub', 'Mit drei Booten am Start und viel Teamgeist ruderte unsere Jugend in Dresden allen davon. Trainer und Eltern feierten am Steg.'), font: 'Open Sans', size: 30, color: '#222222', align: 'left', lh: 1.45, x: 680, y: 530, w: 350, slot: 'sub', name: 'Artikel' }));
+    out.push(mk('rect', { x: 50, y: 1090, w: 980, h: 2, fill: '#141414', name: 'Linie' }), T({ text: sv('cta', 'Mehr auf unserer Website'), font: 'Montserrat', size: 32, weight: 800, upper: true, color: AC, align: 'left', x: 50, y: 1120, w: 700, slot: 'cta', name: 'Hinweis' }), logoEl('ci:logo', 800, 1200, 80, 230));
+  },
+  story_umfrage: ({ T, out, sky, AC }) => {
+    out.push(sky(.5, { h: 1920 }), T({ text: sv('label', 'Umfrage'), font: 'Permanent Marker', size: 100, upper: true, color: AC, x: 60, y: 260, w: 960, rot: -3, slot: 'label', name: 'Rubrik', sh: { x: 0, y: 6, b: 12, c: '#000000', a: .25 } }), T({ text: sv('quote', 'Kutter oder Jolle – was fährst du lieber?'), font: 'Archivo Black', size: 76, upper: true, color: '#141414', lh: 1.1, x: 90, y: 480, w: 900, slot: 'quote', name: 'Frage' }));
+    const opt = (y, txt, c) => { const g = uid(); return [mk('rect', { x: 140, y, w: 800, h: 150, r: 75, fill: '#ffffff', gid: g, name: 'Antwort', sh: { x: 0, y: 10, b: 30, c: '#000000', a: .18 } }), mk('ellipse', { x: 170, y: y + 30, w: 90, h: 90, fill: c, gid: g, name: 'Punkt' }), T({ text: txt, font: 'Montserrat', size: 52, weight: 800, color: '#141414', align: 'left', x: 300, y: y + 44, w: 600, gid: g, name: 'Antworttext' })]; };
+    out.push(...opt(900, 'Kutter', AC), ...opt(1100, 'Jolle', 'ci:secondary'), T({ text: 'Tipp: Umfrage-Sticker drüberlegen', font: 'Montserrat', size: 32, weight: 600, color: '#333333', x: 90, y: 1330, w: 900, name: 'Hinweis' }), logoEl('ci:logo', 0, 1750, 80, 320)); const lg = out[out.length - 1]; lg.x = (1080 - lg.w) / 2;
+  },
+  story_foto_text: ({ T, out, AC }) => {
+    out.push(photo({ x: 0, y: 0, w: 1080, h: 1150, name: 'Foto' }), Object.assign(mk('rect', { x: 0, y: 1080, w: 1080, h: 840, fill: 'ci:primary', name: 'Farbfläche' }), { band: 'bottom' }), mk('wave', { x: 0, y: 1020, w: 1080, h: 120, fill: 'ci:primary', amp: .35, n: 2, name: 'Welle' }));
+    out.push(...tiltLabel(sv('label', 'Neu'), 70, 1120, 220, 80, { size: 48, font: 'Anton', weight: 400, upper: true, slot: 'label' }), T({ text: sv('headline', 'Probetraining jeden Mittwoch'), font: 'Archivo Black', size: 96, upper: true, color: '#ffffff', align: 'left', lh: 1.03, x: 70, y: 1240, w: 940, slot: 'headline', name: 'Überschrift' }), T({ text: sv('sub', 'Einfach vorbeikommen – Schwimmweste haben wir.'), font: 'Montserrat', size: 42, weight: 600, color: '#ffffff', align: 'left', lh: 1.3, x: 70, y: 1560, w: 900, slot: 'sub', name: 'Unterzeile' }), logoEl('ci:logoLight', 70, 1760, 80, 320)); return { bg: '#111111' };
+  },
+  yt_vs: ({ T, out, AC }) => {
+    out.push(photo({ x: 0, y: 0, w: 640, h: 720, fx: { gray: 100 }, name: 'Foto vorher' }), photo({ slot: 'photo2', x: 640, y: 0, w: 640, h: 720, name: 'Foto nachher' }), mk('rect', { x: 632, y: 0, w: 16, h: 720, fill: '#ffffff', name: 'Trenner' }));
+    out.push(...tiltLabel('VORHER', 40, 40, 260, 80, { size: 50, font: 'Anton', weight: 400, fill: '#ffffff' }), ...tiltLabel('NACHHER', 980, 40, 260, 80, { size: 50, font: 'Anton', weight: 400 }), mk('ellipse', { x: 560, y: 280, w: 160, h: 160, fill: AC, name: 'VS-Kreis', sh: { x: 0, y: 8, b: 20, c: '#000000', a: .4 } }), T({ text: 'VS', font: 'Anton', size: 80, color: '#ffffff', x: 560, y: 318, w: 160, name: 'VS' }), T({ text: sv('headline', 'Kutter Monsun restauriert'), font: 'Archivo Black', size: 64, upper: true, color: '#ffffff', lh: 1.05, x: 60, y: 560, w: 1160, slot: 'headline', name: 'Überschrift', sh: { x: 0, y: 4, b: 14, c: '#000000', a: .7 } })); return { bg: '#111111' };
+  }
+});
 
 /* ===== Canvas-Rendering ===== */
 function rr(x, w, h, r) { r = Math.min(r || 0, w / 2, h / 2); x.beginPath(); if (x.roundRect) x.roundRect(0, 0, w, h, r); else x.rect(0, 0, w, h); }
