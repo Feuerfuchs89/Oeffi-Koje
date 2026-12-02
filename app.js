@@ -1,4 +1,4 @@
-/* Öffikoje – CI-Werkzeug für LSC Leipzig, LSV Sachsen und DSSV */
+/* Öffikoje – CI-Werkzeug für Vereine und Verbände */
 {
 const ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="oiG" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#0D2850"/><stop offset=".55" stop-color="#145196"/><stop offset="1" stop-color="#2C9DDA"/></linearGradient><linearGradient id="oiS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#CFE6F8"/></linearGradient><radialGradient id="oiH" cx=".22" cy=".05" r=".95"><stop offset="0" stop-color="#ffffff" stop-opacity=".3"/><stop offset=".6" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs><rect width="64" height="64" rx="15" fill="url(#oiG)"/><rect width="64" height="64" rx="15" fill="url(#oiH)"/><circle cx="32" cy="37.5" r="15" fill="none" stroke="url(#oiS)" stroke-width="5.6"/><path d="M33.2 25.5V44h9z" fill="#fff"/><path d="M31 28.8V44h-7.4z" fill="#fff" fill-opacity=".7"/><path d="M14.5 47c3.4-2.6 6.5-2.6 9.9 0s6.5 2.6 9.9 0 6.5-2.6 9.9 0 4.3 1.9 5.9 1" fill="none" stroke="#F5A623" stroke-width="3.6" stroke-linecap="round"/><circle cx="24.6" cy="12.6" r="3.7" fill="#F5A623"/><circle cx="39.4" cy="12.6" r="3.7" fill="#ffffff"/></svg>`;
 
@@ -49,24 +49,13 @@ const PROD = {
 const FONTS = ['Permanent Marker', 'Anton', 'Archivo Black', 'Rubik Dirt', 'Inter', 'Montserrat', 'Open Sans', 'Oswald', 'Roboto', 'Barlow', 'Barlow Condensed', 'Lato', 'Poppins', 'Bebas Neue', 'Raleway', 'Playfair Display', 'Caveat'];
 const TOK = [['primary', 'Hauptfarbe'], ['secondary', 'Zweitfarbe'], ['accent', 'Akzent'], ['light', 'Hell'], ['dark', 'Dunkel']];
 const BLENDS = [['normal', 'Normal'], ['multiply', 'Multiplizieren'], ['screen', 'Negativ multiplizieren'], ['overlay', 'Ineinanderkopieren'], ['soft-light', 'Weiches Licht'], ['darken', 'Abdunkeln'], ['lighten', 'Aufhellen'], ['color-burn', 'Farbig nachbelichten'], ['color-dodge', 'Farbig abwedeln'], ['difference', 'Differenz'], ['luminosity', 'Luminanz'], ['color', 'Farbe']];
-const DEF = {
-  lsc: { name: 'Leipziger Seesportclub e.V.', short: 'LSC Leipzig', claim: 'Seesport am Cospudener See', web: 'lsc-leipzig.de', insta: '', yt: '@seesportleipzig', address: 'Am Stausee 4, 04249 Leipzig', phone: '', mail: '',
-    colors: { primary: '#1B2A5E', secondary: '#5A9BD8', accent: '#EEA23A', light: '#F3F7FB', dark: '#141414' }, fontHead: 'Permanent Marker', fontBody: 'Montserrat', headUpper: true, palette: ['#F26A2E', '#4CAF50', '#E53935', '#F2C94C'], brand1: 'SEESPORT', brand2: 'LEIPZIG',
-    hashtags: '#SeesportLeipzig #LeipzigerSeesportclub #CospudenerSee #Kutterrudern #Segeln #Leipzig #Wassersport',
-    keywords: 'Seesport Leipzig, Segelverein Leipzig, Kutterrudern Leipzig, Segeln Cospudener See, Jugendsegeln Leipzig, Wassersport Leipzig',
-    tone: 'freundlich, engagiert, locker; Kinder und Jugendliche werden geduzt', audience: 'Mitglieder, Familien, Kinder und Jugendliche aus Leipzig, Sponsoren', logo: null, logoLight: null },
-  lsv: { name: 'Landesseesportverband Sachsen e.V.', short: 'Seesport Sachsen', claim: 'Seesport in Sachsen', web: '', insta: '', yt: '', address: '', phone: '', mail: '',
-    colors: { primary: '#00703C', secondary: '#2E9E5B', accent: '#F4B400', light: '#F0F7F2', dark: '#0D2B1A' }, fontHead: 'Oswald', fontBody: 'Roboto', headUpper: true, palette: [], brand1: 'SEESPORT', brand2: 'SACHSEN',
-    hashtags: '#SeesportSachsen #Seesport #Kutterrudern #Kuttersegeln #Sachsen #Wassersport',
-    keywords: 'Seesport Sachsen, Sächsische Meisterschaft Seesport, Kutterrudern Sachsen, Kuttersegeln Sachsen, Seesportvereine Sachsen',
-    tone: 'sachlich, verbindend, stolz auf die sächsischen Vereine', audience: 'sächsische Seesportvereine, Sportlerinnen und Sportler, Kampfrichter, Presse', logo: null, logoLight: null },
-  dssv: { name: 'Deutscher Seesportverband e.V.', short: 'DSSV', claim: 'Seesport verbindet!', web: 'seesport.digital', insta: '@seesportverband', yt: '', address: 'Rohrwallallee 11, 12527 Berlin', phone: '', mail: '',
-    colors: { primary: '#141414', secondary: '#D83A34', accent: '#F2B53D', light: '#FFFFFF', dark: '#141414' }, fontHead: 'Montserrat', fontBody: 'Montserrat', headUpper: true, palette: ['#DD2A1B', '#F5B731', '#333333'], brand1: 'SEESPORT', brand2: 'DEUTSCHLAND',
-    hashtags: '#Seesport #SeesportVerbindet #Kutterrudern #Kuttersegeln #Seesportmehrkampf #Jollenmehrkampf #ZK10',
-    keywords: 'Seesport, Deutscher Seesportverband, Kutterrudern, Kuttersegeln, Seesportmehrkampf, Jollenmehrkampf, Deutsche Meisterschaft Seesport',
-    tone: 'sachlich, informativ, vereinsnah; Vereine werden mit „ihr“ angesprochen', audience: 'Seesportvereine bundesweit, Sportlerinnen und Sportler, Jugend, Presse', logo: null, logoLight: null }
-};
-const SAMPLE = { label: 'Vereinsleben', headline: 'Saisonauftakt am Cospudener See', sub: 'Kutter, Jollen und jede Menge Wind – wir starten ins Wasserjahr.', day: '13', month: 'Sept', place: 'Hafen am Cospudener See', number: '1.', quote: 'Wer einmal im Kutter saß, will nicht mehr an Land.', author: 'Name, Funktion', cta: 'Jetzt Probetraining sichern', points: 'Kutterrudern und Segeln\nTraining für Kinder ab 8\nGemeinschaft am See', name: 'Vorname Nachname', role: 'Öffentlichkeitsarbeit', phone: '0341 000 000', mail: 'name@verein.de', photo: null };
+const NEUTRAL = tab => ({ tab, name: tab, short: tab, claim: '', web: '', insta: '', yt: '', address: '', phone: '', mail: '',
+  colors: { primary: '#334155', secondary: '#64748B', accent: '#94A3B8', light: '#F1F5F9', dark: '#0F172A' }, fontHead: 'Inter', fontBody: 'Inter', headUpper: false, palette: [],
+  swooshA: ['#1E293B', '#64748B', '#CBD5E1'], swooshB: ['#1E293B', '#64748B', '#CBD5E1'], brand1: '', brand2: '',
+  hashtags: '', keywords: '', tone: '', audience: '', logo: null, logoLight: null });
+/* Die echte CI (Farben, Schriften, Logos, Texte) steht bewusst NICHT im Code, sondern wird im Reiter CI aus einer privaten Datei geladen. */
+const DEF = { lsc: NEUTRAL('LSC'), lsv: NEUTRAL('LSV'), dssv: NEUTRAL('DSSV') };
+const SAMPLE = { label: 'Vereinsleben', headline: 'Saisonauftakt am See', sub: 'Kutter, Jollen und jede Menge Wind – wir starten ins Wasserjahr.', day: '13', month: 'Sept', place: 'Hafen', number: '1.', quote: 'Wer einmal im Kutter saß, will nicht mehr an Land.', author: 'Name, Funktion', cta: 'Jetzt Probetraining sichern', points: 'Kutterrudern und Segeln\nTraining für Kinder ab 8\nGemeinschaft am See', name: 'Vorname Nachname', role: 'Öffentlichkeitsarbeit', phone: '0341 000 000', mail: 'name@verein.de', photo: null };
 
 let P = JSON.parse(JSON.stringify(DEF));
 const S = { inst: 'lsc', fmt: 'ig45', doc: null, pg: 0, sel: [], tool: 'select', zoom: 0, scale: 1, ai: null, slots: { ...SAMPLE }, tab: 'cr', pid: null, pname: '', photoAI: null, clip: null, nodeSel: null, pen: null, extract: null, expScale: 1,
@@ -904,7 +893,7 @@ function genTex(kind, color, seed, W, H, top) {
   return { src: c.toDataURL('image/png'), w: W, h: H };
 }
 function texInfo(el) {
-  const t = el.tex, colr = col(t.color) || '#5A9BD8', asp = Math.max(.1, Math.min(10, el.w / Math.max(1, el.h)));
+  const t = el.tex, colr = col(t.color) || prof().colors.secondary, asp = Math.max(.1, Math.min(10, el.w / Math.max(1, el.h)));
   const q = t.kind === 'ring' ? 1 : Math.round(asp * 20) / 20, L = { aquarell: 1400, nebel: 900, papier: 1200, spritzer: 1300, ring: 720, strich: 1000 }[t.kind] || 1000;
   const W = Math.round(q >= 1 ? L : L * q), H = Math.round(q >= 1 ? L / q : L), key = `${t.kind}|${colr}|${t.seed}|${W}x${H}|${t.top ?? ''}`;
   if (!TEX[key]) { const g = genTex(t.kind, colr, t.seed || 1, Math.max(8, W), Math.max(8, H), t.top); TEX[key] = { src: dataToBlobURL(g.src), data: g.src, w: g.w, h: g.h, tex: true }; }
@@ -1005,9 +994,9 @@ const STYLE_TPLS = [
 const CATS = [['alle', 'Alle'], ['social', 'Social Media'], ['druck', 'Plakat & Flyer'], ['gross', 'Roll-up & Banner'], ['video', 'YouTube'], ['klein', 'Visitenkarte'], ['basis', 'Basis']];
 function buildStyle(name) {
   DEFS = {};
-  const p = prof(), M = 'Permanent Marker', D = '#141414', AC = 'ci:accent', SKY = 'ci:secondary', url = sv('qr', p.web ? 'https://' + p.web.replace(/^https?:\/\//, '') : 'https://lsc-leipzig.de');
+  const p = prof(), M = 'Permanent Marker', D = '#141414', AC = 'ci:accent', SKY = 'ci:secondary', url = sv('qr', p.web ? 'https://' + p.web.replace(/^https?:\/\//, '') : 'https://example.org');
   const T = o => mk('text', Object.assign({ color: D, lh: 1.12 }, o)), out = [];
-  const brand1 = sv('brand1', p.brand1 || 'SEESPORT'), brand2 = sv('brand2', p.brand2 || 'LEIPZIG');
+  const brand1 = sv('brand1', p.brand1 || 'TITEL'), brand2 = sv('brand2', p.brand2 || 'ORT');
   const sky = (top, o = {}) => Object.assign(texEl('aquarell', { color: SKY, top, seed: o.seed || 11, x: 0, y: 0, w: o.w || 1080, h: o.h || 1350, name: 'Aquarell-Himmel', locked: false }), { full: true });
   const brand = (y, s1 = 200, s2 = 92, w = 1080) => { const b1 = T({ text: brand1, font: M, size: s1, color: AC, align: 'center', upper: true, lh: 1, x: 20, w: w - 40, y, rot: -2, slot: 'brand1', name: 'Titel', sh: { x: 0, y: 6, b: 12, c: '#000000', a: .22 } }); const b2 = T({ text: brand2, font: M, size: s2, color: AC, align: 'center', upper: true, lh: 1, x: 20, w: w - 40, y: y + b1.h * .92, rot: -2, slot: 'brand2', name: 'Untertitel', sh: { x: 0, y: 4, b: 8, c: '#000000', a: .2 } }); return [b1, b2]; };
   let bg = '#ffffff', native = STYLE_TPLS.find(t => t[0] === name)[3], pages = null;
@@ -1019,7 +1008,7 @@ function buildStyle(name) {
     const ct = T({ text: sv('cta', 'Werde ein Teil von uns'), font: M, size: 54, upper: true, align: 'center', x: 260, w: 560, lh: 1.2, slot: 'cta', name: 'Zeile 3' });
     stackY([hl, sb, ct], Math.max(570, 1130 - blockH([hl, sb, ct], [36, 36])), [36, 36]); out.push(hl, sb, ct);
     const band = Object.assign(mk('rect', { x: 0, y: 1150, w: 1080, h: 200, fill: '#ffffff', name: 'Infoleiste' }), { band: 'bottom' });
-    const ad = T({ text: sv('place', 'Cospudener See, 04249 Leipzig Westufer'), font: 'Archivo Black', size: 34, upper: true, lh: 1.05, x: 40, y: 1165, w: 470, slot: 'place', name: 'Adresse' });
+    const ad = T({ text: sv('place', 'Straße 1, 12345 Stadt'), font: 'Archivo Black', size: 34, upper: true, lh: 1.05, x: 40, y: 1165, w: 470, slot: 'place', name: 'Adresse' });
     out.push(band, ad, slashEl(40, 1268, 140, 36, '#F26A2E'), T({ text: sv('cta2', 'Jetzt reinschnuppern!'), font: 'Archivo Black', size: 38, color: AC, align: 'center', x: 300, y: 1278, w: 480, slot: 'cta2', name: 'Aufruf', sh: { x: 0, y: 3, b: 4, c: '#000000', a: .18 } }), arrowEl(640, 1160, 170, 95, '#F26A2E', 12), ...qrSet(url, 835, 1160, 175, { bracket: AC }));
     out.push(logoEl('ci:logo', 40, 1308, 36, 220));
   }
@@ -1031,7 +1020,7 @@ function buildStyle(name) {
     out.push(T({ fitOne: true, text: sv('headline', 'Löwenstark'), font: 'Rubik Dirt', size: 150, upper: true, align: 'center', x: 20, y: 400, w: 1040, lh: 1, slot: 'headline', name: 'Überschrift', sh: { x: 6, y: 8, b: 8, c: '#000000', a: .3 } }));
     out.push(T({ text: sv('sub', 'auf dem Wasser'), font: M, size: 78, upper: true, align: 'center', x: 40, y: 575, w: 1000, slot: 'sub', name: 'Unterzeile', sh: { x: 2, y: 4, b: 4, c: '#000000', a: .2 } }));
     out.push(mkPreset('bubble', 240, 700, 600, 560, { fill: '#ffffff', stroke: '#F2C94C', sw: 14, name: 'Sprechblase' }));
-    out.push(T({ text: sv('body', 'Lust auf Sport, Natur und ein Team, das zusammenhält? Dann bist du bei uns richtig!\n\nSegeln, Rudern, Geländelauf, Schwimmen und mehr am Cospudener See.'), font: 'Archivo Black', size: 33, upper: true, align: 'center', lh: 1.45, x: 280, y: 745, w: 520, slot: 'body', name: 'Text' }));
+    out.push(T({ text: sv('body', 'Lust auf Sport, Natur und ein Team, das zusammenhält? Dann bist du bei uns richtig!\n\nSegeln, Rudern, Geländelauf, Schwimmen und mehr am See.'), font: 'Archivo Black', size: 33, upper: true, align: 'center', lh: 1.45, x: 280, y: 745, w: 520, slot: 'body', name: 'Text' }));
   }
   if (name === 'teamplayer') {
     out.push(sky(.5), ...brand(40));
@@ -1048,7 +1037,7 @@ function buildStyle(name) {
     const dy = T({ text: sv('day', '13'), font: M, size: 230, align: 'center', lh: 1, x: 300, w: 480, slot: 'day', name: 'Tag' }), mo = T({ text: sv('month', 'Sept'), font: 'Archivo Black', size: 70, upper: true, align: 'center', lh: 1, x: 300, w: 480, slot: 'month', name: 'Monat' });
     stackY([dy, mo], 420 - (dy.h + mo.h) / 2, [0]); out.push(dy, mo);
     const hl = T({ text: sv('headline', 'Saisonauftakt am See'), font: M, size: 84, upper: true, align: 'center', x: 60, w: 960, slot: 'headline', name: 'Überschrift' });
-    const pl = T({ text: sv('place', 'Hafen am Cospudener See'), font: 'Archivo Black', size: 40, upper: true, align: 'center', x: 100, w: 880, slot: 'place', name: 'Ort' });
+    const pl = T({ text: sv('place', 'Hafen'), font: 'Archivo Black', size: 40, upper: true, align: 'center', x: 100, w: 880, slot: 'place', name: 'Ort' });
     stackY([hl, pl], 740, [30]); out.push(hl, pl, texEl('strich', { color: AC, seed: 9, x: 300, y: pl.y + pl.h + 8, w: 480, h: 30 }));
     out.push(logoEl('ci:logo', 50, 1220, 80, 300), ...qrSet(url, 860, 1150, 180, { bracket: AC }));
   }
@@ -1116,17 +1105,17 @@ function buildStyle(name) {
   }
   if (name === 'meisterschaft') {
     out.push(logoEl('ci:logo', 60, 90, 260, 960));
-    out.push(...bandsEls(0, 400, 1080, 300, ['#141414', '#DD2A1B', '#F5B731'], { name: 'Deutschland-Schwung' }));
+    out.push(...bandsEls(0, 400, 1080, 300, prof().swooshA, { name: 'Dreifarb-Schwung' }));
     out.push(...tiltLabel(sv('label', 'Deutsche'), 0, 720, 780, 200, { size: 140, slot: 'label' }), ...tiltLabel(sv('headline', 'Meisterschaft'), 0, 930, 1080, 210, { size: 118, upper: true, slot: 'headline' }));
     out.push(mk('image', { x: 0, y: 1220, w: 1080, h: 1000, mask: 'brush', fade: { dir: 'top', amt: .18 }, img: S.slots.photo || null, slot: 'photo', name: 'Foto' }));
-    out.push(T({ text: sv('web', (p.web || 'seesport.digital')), font: 'Montserrat', size: 80, weight: 800, upper: true, x: 60, y: 2330, w: 760, slot: 'web', name: 'Web' }), ...qrSet(url, 830, 2270, 210, { bracket: AC }));
+    out.push(T({ text: sv('web', (p.web || 'example.org')), font: 'Montserrat', size: 80, weight: 800, upper: true, x: 60, y: 2330, w: 760, slot: 'web', name: 'Web' }), ...qrSet(url, 830, 2270, 210, { bracket: AC }));
   }
   if (name === 'flyer_dl') {
     out.push(sky(.36, { w: 990, h: 2100 }), ...brand(60, 190, 90, 990));
     const hl = T({ text: sv('headline', 'Teamplayer gesucht'), font: M, size: 76, upper: true, align: 'center', x: 40, y: 420, w: 910, slot: 'headline', name: 'Überschrift' }); out.push(hl, texEl('strich', { color: '#D7332B', seed: 8, x: 160, y: 520, w: 670, h: 40 }));
     out.push(...ringPhoto(290, 820, 470, AC, 'photo'), ...ringPhoto(700, 1110, 420, SKY, 'photo2'));
     const pts = T({ text: String(sv('points', 'Kutterrudern und Segeln\nTraining für Kinder ab 8\nGemeinschaft am See')).split('\n').filter(Boolean).map(l => '/// ' + l).join('\n'), font: 'Archivo Black', size: 40, upper: true, lh: 1.55, x: 70, y: 1380, w: 860, slot: 'points', name: 'Punkte' }); out.push(pts);
-    out.push(Object.assign(mk('rect', { x: 0, y: 1820, w: 990, h: 280, fill: '#ffffff', name: 'Infoleiste' }), { band: 'bottom' }), T({ text: sv('place', 'Cospudener See, 04249 Leipzig Westufer'), font: 'Archivo Black', size: 34, upper: true, x: 60, y: 1850, w: 560, slot: 'place', name: 'Adresse' }), logoEl('ci:logo', 60, 1990, 70, 300), ...qrSet(url, 720, 1840, 220, { bracket: AC }));
+    out.push(Object.assign(mk('rect', { x: 0, y: 1820, w: 990, h: 280, fill: '#ffffff', name: 'Infoleiste' }), { band: 'bottom' }), T({ text: sv('place', 'Straße 1, 12345 Stadt'), font: 'Archivo Black', size: 34, upper: true, x: 60, y: 1850, w: 560, slot: 'place', name: 'Adresse' }), logoEl('ci:logo', 60, 1990, 70, 300), ...qrSet(url, 720, 1840, 220, { bracket: AC }));
   }
   if (name === 'banner_stil') {
     native = [1800, 600]; out.push(sky(.75, { w: 1800, h: 600 }));
@@ -1136,7 +1125,7 @@ function buildStyle(name) {
     out.push(...qrSet(url, 1550, 170, 210, { bracket: AC }), logoEl('ci:logo', 1550, 420, 90, 210));
   }
   if (name === 'live_thumb') {
-    out.push(...bandsEls(0, 0, 1280, 180, ['#F2B53D', '#E05A4F', '#333333'], { profile: 'corner', name: 'Schwung oben' }), ...bandsEls(0, 540, 1280, 180, ['#F2B53D', '#E05A4F', '#333333'], { profile: 'corner', flipV: true, flipH: true, name: 'Schwung unten' }));
+    out.push(...bandsEls(0, 0, 1280, 180, prof().swooshB, { profile: 'corner', name: 'Schwung oben' }), ...bandsEls(0, 540, 1280, 180, prof().swooshB, { profile: 'corner', flipV: true, flipH: true, name: 'Schwung unten' }));
     out.push(mk('image', { x: 60, y: 150, w: 600, h: 420, mask: 'cloud', fade: { dir: 'edge', amt: .2 }, img: S.slots.photo || null, slot: 'photo', name: 'Foto' }));
     out.push(...badgeEls('live', 740, 120, 46));
     out.push(T({ fitOne: true, text: sv('headline', 'D-Cup'), font: 'Anton', size: 190, upper: true, italic: true, align: 'center', lh: 1, x: 660, y: 190, w: 580, slot: 'headline', name: 'Titel' }));
@@ -1170,7 +1159,7 @@ function buildStyle(name) {
   if (name === 'termine_liste') {
     out.push(sky(.45), T({ fitOne: true, text: sv('headline', 'Termine 2027'), font: M, size: 120, upper: true, align: 'center', x: 40, y: 50, w: 1000, color: AC, slot: 'headline', name: 'Überschrift', sh: { x: 0, y: 5, b: 10, c: '#000000', a: .22 } }));
     out.push(T({ text: sv('sub', 'Komm vorbei – wir freuen uns auf dich!'), font: M, size: 44, upper: true, align: 'center', x: 60, y: 220, w: 960, slot: 'sub', name: 'Unterzeile' }));
-    const rows = String(sv('points', '12.04. | Saisonstart am Hafen\n03.05. | Kutterrudern D-Cup\n14.06. | Tag der offenen Tür\n23.08. | Regatta Cospudener See\n20.09. | Saisonabschluss')).split('\n').filter(Boolean).slice(0, 7);
+    const rows = String(sv('points', '12.04. | Saisonstart am Hafen\n03.05. | Kutterrudern D-Cup\n14.06. | Tag der offenen Tür\n23.08. | Regatta am See\n20.09. | Saisonabschluss')).split('\n').filter(Boolean).slice(0, 7);
     rows.forEach((r, i) => { const [d, t] = r.includes('|') ? r.split('|').map(x => x.trim()) : ['', r.trim()], y = 380 + i * 118, g = uid();
       out.push(mk('rect', { x: 60, y, w: 960, h: 100, r: 50, fill: '#ffffff', op: .92, name: 'Terminzeile', gid: g, sh: { x: 0, y: 6, b: 18, c: '#000000', a: .12 } }), mk('rect', { x: 60, y, w: 230, h: 100, r: 50, fill: AC, name: 'Datumsfeld', gid: g }), T({ text: d, font: 'Anton', size: 48, color: '#ffffff', align: 'center', x: 60, y: y + 22, w: 230, name: 'Datum', gid: g }), T({ text: t, font: 'Archivo Black', size: 34, upper: true, x: 320, y: y + 30, w: 680, name: 'Termin', gid: g })); });
     out.forEach(e => { if (e.name === 'Datum' || e.name === 'Termin') { e.slot = undefined; } });
@@ -1397,7 +1386,7 @@ function setInst(k) {
   S.doc.pages.forEach(p => p.els.forEach(fit)); renderAll(); renderSide(); autosave(); pipCache = null;
 }
 function applyAccent() { const c = prof().colors; document.documentElement.style.setProperty('--ci', c.primary); document.documentElement.style.setProperty('--ci2', c.secondary); document.documentElement.style.setProperty('--cia', c.accent); }
-function renderInst() { $('#inst').innerHTML = Object.keys(P).map(k => `<button data-inst="${k}" class="${k === S.inst ? 'on' : ''}" title="${esc(P[k].name)}"><i style="background:${esc(P[k].colors.primary)}"></i>${k === 'lsc' ? 'LSC' : k === 'lsv' ? 'LSV Sachsen' : 'DSSV'}</button>`).join(''); }
+function renderInst() { $('#inst').innerHTML = Object.keys(P).map(k => `<button data-inst="${k}" class="${k === S.inst ? 'on' : ''}" title="${esc(P[k].name)}"><i style="background:${esc(P[k].colors.primary)}"></i>${esc(P[k].tab || P[k].short)}</button>`).join(''); }
 $('#inst').addEventListener('click', e => { const b = e.target.closest('[data-inst]'); if (b) setInst(b.dataset.inst); });
 function loadFonts() {
   const list = new Set(); for (const p of Object.values(P)) { list.add(p.fontHead); list.add(p.fontBody); }
@@ -1451,7 +1440,7 @@ const ADD = [
   ['Text', [['h', 'Überschrift', '<text x="1" y="20" font-size="20" font-weight="800" fill="currentColor">Aa</text>'], ['sub', 'Unterzeile', '<text x="2" y="18" font-size="14" font-weight="600" fill="currentColor">Aa</text>'], ['body', 'Fließtext', '<path d="M2 6h30M2 12h30M2 18h22" stroke="currentColor" stroke-width="2"/>'], ['hl', 'Text mit Hintergrund', '<rect x="1" y="5" width="32" height="16" rx="4" fill="var(--ci)"/><path d="M6 13h22" stroke="#fff" stroke-width="2.5"/>']]],
   ['Formen', [['rect', 'Rechteck', '<rect x="4" y="3" width="26" height="20" fill="var(--ci)"/>'], ['round', 'Abgerundet', '<rect x="4" y="3" width="26" height="20" rx="7" fill="var(--ci)"/>'], ['ellipse', 'Kreis', '<circle cx="17" cy="13" r="11" fill="var(--ci)"/>'], ['tri', 'Dreieck', '<polygon points="17,2 31,24 3,24" fill="var(--ci)"/>'], ['star', 'Stern', '<polygon points="17,1 20.5,9.5 30,10 22.5,16 25,25 17,20 9,25 11.5,16 4,10 13.5,9.5" fill="var(--ci)"/>'], ['hex', 'Sechseck', '<polygon points="17,1 28,7 28,19 17,25 6,19 6,7" fill="var(--ci)"/>'], ['arrow', 'Pfeil', '<polygon points="2,9 20,9 20,3 32,13 20,23 20,17 2,17" fill="var(--ci)"/>'], ['heart', 'Herz', '<path d="M17 24C8 18 3 13 3 8c0-3 2.5-6 6-6 3 0 5 2 8 5 3-3 5-5 8-5 3.5 0 6 3 6 6 0 5-5 10-14 16z" fill="var(--ci)"/>'], ['bubble', 'Sprechblase', '<path d="M5 2h24a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H15l-6 5 1-5H5a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3z" fill="var(--ci)"/>'], ['blob', 'Blob', '<path d="M17 1c8 0 15 5 15 12s-6 12-14 12S2 21 3 13 9 1 17 1z" fill="var(--ci)"/>'], ['wave', 'Welle', '<path d="M0 12c5-6 9-6 14 0s9 6 14 0 6-5 6-3V26H0Z" fill="var(--ci)"/>'], ['line', 'Linie / Balken', '<rect x="2" y="11" width="30" height="4" rx="2" fill="var(--ci)"/>']]],
   ['Transparenz & Effekte', [['fade', 'Verlauf unten', '<defs><linearGradient id="fd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor"/></linearGradient></defs><rect x="3" y="2" width="28" height="22" fill="url(#fd)"/>'], ['veil', 'Farbschleier', '<rect x="3" y="2" width="28" height="22" fill="var(--ci)" opacity=".45"/>'], ['glass', 'Glas-Kachel', '<rect x="3" y="3" width="28" height="20" rx="6" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-opacity=".5"/>'], ['vign', 'Vignette', '<defs><radialGradient id="vg"><stop offset=".45" stop-color="currentColor" stop-opacity="0"/><stop offset="1" stop-color="currentColor"/></radialGradient></defs><rect x="3" y="2" width="28" height="22" fill="url(#vg)"/>'], ['cta', 'Button', '<rect x="2" y="6" width="30" height="14" rx="7" fill="var(--ci)"/><path d="M9 13h16" stroke="#fff" stroke-width="2"/>']]],
-  ['Seesport-Stil', [['tx:aquarell', 'Aquarell-Himmel', '<rect x="1" y="1" width="32" height="24" rx="3" fill="#fff" stroke="currentColor" stroke-opacity=".2"/><path d="M1 4q8-4 16 0t16 0v8q-6 3-12 0t-20 2z" fill="var(--ci2)" opacity=".6"/>'], ['tx:nebel', 'Aquarell-Fleck', '<path d="M6 13c0-7 9-10 14-8s10 6 8 11-10 8-15 6-7-4-7-9z" fill="var(--ci2)" opacity=".45"/>'], ['tx:spritzer', 'Farbspritzer', '<circle cx="10" cy="15" r="5" fill="var(--cia)"/><circle cx="18" cy="9" r="1.6" fill="var(--cia)"/><circle cx="20" cy="18" r="1.2" fill="var(--cia)"/><circle cx="24" cy="12" r="2.4" fill="var(--cia)"/><circle cx="5" cy="7" r="1" fill="var(--cia)"/>'], ['ringfoto', 'Foto im Pinselring', '<circle cx="17" cy="13" r="10" fill="none" stroke="var(--cia)" stroke-width="3.5" stroke-dasharray="50 6"/><circle cx="17" cy="13" r="6.5" fill="currentColor" opacity=".25"/>'], ['tx:strich', 'Pinselstrich', '<path d="M3 15c8-3 20-4 28-2" stroke="#D7332B" stroke-width="5" stroke-linecap="round" fill="none"/>'], ['tx:papier', 'Papier', '<rect x="3" y="2" width="28" height="22" fill="#f1efe9" stroke="currentColor" stroke-opacity=".25"/><path d="M6 8l9 5 12-6" stroke="currentColor" stroke-opacity=".2" fill="none"/>'], ['flag', 'Deutschland-Schwung', '<path d="M1 10c10-6 20 6 32 0v3C21 19 11 7 1 13z" fill="#141414"/><path d="M1 13c10-6 20 6 32 0v3C21 22 11 10 1 16z" fill="#DD2A1B"/><path d="M1 16c10-6 20 6 32 0v3C21 25 11 13 1 19z" fill="#F5B731"/>'], ['corner', 'Eck-Schwünge', '<path d="M1 1h32v3C20 2 9 6 1 12z" fill="#F2B53D"/><path d="M1 12C9 6 20 2 33 4v2C20 5 10 9 1 15z" fill="#E05A4F"/><path d="M1 25h32v-3c-13 2-24-2-32-8z" fill="#333"/>'], ['arrow2', 'Handpfeil', '<path d="M3 22C8 10 18 6 29 9M24 4l5 5-6 3" stroke="#F26A2E" stroke-width="2.5" fill="none" stroke-linecap="round"/>'], ['slash', 'Schrägstriche', '<path d="M5 22l5-18h4L9 22zM14 22l5-18h4l-5 18zM23 22l5-18h4l-5 18z" fill="#F26A2E"/>'], ['qr', 'QR-Code', '<rect x="9" y="5" width="16" height="16" fill="currentColor" opacity=".85"/><rect x="11" y="7" width="5" height="5" fill="var(--solid)"/><rect x="18" y="14" width="5" height="5" fill="var(--solid)"/>'], ['qrset', 'QR mit Klammern', '<path d="M6 8V4h4M24 4h4v4M28 18v4h-4M10 22H6v-4" stroke="var(--cia)" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="11" y="7" width="12" height="12" fill="currentColor" opacity=".85"/>'], ['live', 'LIVE-Badge', '<rect x="3" y="8" width="28" height="11" rx="2.5" fill="#E5322D"/><circle cx="8" cy="13.5" r="2" fill="#fff"/><path d="M12 11v5h3M17 11v5M19 11l2 5 2-5M25 11v5h3M25 13.5h2.5M25 11h3" stroke="#fff" stroke-width="1.2" fill="none"/>'], ['abo', 'Abonnieren-Badge', '<rect x="1" y="8" width="32" height="11" rx="5.5" fill="#E5322D"/><path d="M6 13.5h22" stroke="#fff" stroke-width="2"/>'], ['tilt', 'Schräges Label', '<path d="M2 10l30-4v10L2 20z" fill="var(--cia)"/>'], ['bphoto', 'Foto mit Pinselrand', '<path d="M3 6l4 1 5-2 6 1 5-1 6 2 2 4-1 5 1 5-3 2-6-1-5 1-6-1-5 1-3-3 1-5-1-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/>']]],
+  ['Seesport-Stil', [['tx:aquarell', 'Aquarell-Himmel', '<rect x="1" y="1" width="32" height="24" rx="3" fill="#fff" stroke="currentColor" stroke-opacity=".2"/><path d="M1 4q8-4 16 0t16 0v8q-6 3-12 0t-20 2z" fill="var(--ci2)" opacity=".6"/>'], ['tx:nebel', 'Aquarell-Fleck', '<path d="M6 13c0-7 9-10 14-8s10 6 8 11-10 8-15 6-7-4-7-9z" fill="var(--ci2)" opacity=".45"/>'], ['tx:spritzer', 'Farbspritzer', '<circle cx="10" cy="15" r="5" fill="var(--cia)"/><circle cx="18" cy="9" r="1.6" fill="var(--cia)"/><circle cx="20" cy="18" r="1.2" fill="var(--cia)"/><circle cx="24" cy="12" r="2.4" fill="var(--cia)"/><circle cx="5" cy="7" r="1" fill="var(--cia)"/>'], ['ringfoto', 'Foto im Pinselring', '<circle cx="17" cy="13" r="10" fill="none" stroke="var(--cia)" stroke-width="3.5" stroke-dasharray="50 6"/><circle cx="17" cy="13" r="6.5" fill="currentColor" opacity=".25"/>'], ['tx:strich', 'Pinselstrich', '<path d="M3 15c8-3 20-4 28-2" stroke="#D7332B" stroke-width="5" stroke-linecap="round" fill="none"/>'], ['tx:papier', 'Papier', '<rect x="3" y="2" width="28" height="22" fill="#f1efe9" stroke="currentColor" stroke-opacity=".25"/><path d="M6 8l9 5 12-6" stroke="currentColor" stroke-opacity=".2" fill="none"/>'], ['flag', 'Dreifarb-Schwung', '<path d="M1 10c10-6 20 6 32 0v3C21 19 11 7 1 13z" fill="#1E293B"/><path d="M1 13c10-6 20 6 32 0v3C21 22 11 10 1 16z" fill="#64748B"/><path d="M1 16c10-6 20 6 32 0v3C21 25 11 13 1 19z" fill="#CBD5E1"/>'], ['corner', 'Eck-Schwünge', '<path d="M1 1h32v3C20 2 9 6 1 12z" fill="#1E293B"/><path d="M1 12C9 6 20 2 33 4v2C20 5 10 9 1 15z" fill="#64748B"/><path d="M1 25h32v-3c-13 2-24-2-32-8z" fill="#333"/>'], ['arrow2', 'Handpfeil', '<path d="M3 22C8 10 18 6 29 9M24 4l5 5-6 3" stroke="#F26A2E" stroke-width="2.5" fill="none" stroke-linecap="round"/>'], ['slash', 'Schrägstriche', '<path d="M5 22l5-18h4L9 22zM14 22l5-18h4l-5 18zM23 22l5-18h4l-5 18z" fill="#F26A2E"/>'], ['qr', 'QR-Code', '<rect x="9" y="5" width="16" height="16" fill="currentColor" opacity=".85"/><rect x="11" y="7" width="5" height="5" fill="var(--solid)"/><rect x="18" y="14" width="5" height="5" fill="var(--solid)"/>'], ['qrset', 'QR mit Klammern', '<path d="M6 8V4h4M24 4h4v4M28 18v4h-4M10 22H6v-4" stroke="var(--cia)" stroke-width="2.5" fill="none" stroke-linecap="round"/><rect x="11" y="7" width="12" height="12" fill="currentColor" opacity=".85"/>'], ['live', 'LIVE-Badge', '<rect x="3" y="8" width="28" height="11" rx="2.5" fill="#E5322D"/><circle cx="8" cy="13.5" r="2" fill="#fff"/><path d="M12 11v5h3M17 11v5M19 11l2 5 2-5M25 11v5h3M25 13.5h2.5M25 11h3" stroke="#fff" stroke-width="1.2" fill="none"/>'], ['abo', 'Abonnieren-Badge', '<rect x="1" y="8" width="32" height="11" rx="5.5" fill="#E5322D"/><path d="M6 13.5h22" stroke="#fff" stroke-width="2"/>'], ['tilt', 'Schräges Label', '<path d="M2 10l30-4v10L2 20z" fill="var(--cia)"/>'], ['bphoto', 'Foto mit Pinselrand', '<path d="M3 6l4 1 5-2 6 1 5-1 6 2 2 4-1 5 1 5-3 2-6-1-5 1-6-1-5 1-3-3 1-5-1-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 2"/>']]],
   ['Maritim (Vektor)', Object.entries(ICONS).map(([k, v]) => ['ic:' + k, v[0], `<g transform="translate(5 1) scale(1)">${v[1].replace(/#000/g, 'currentColor').replace(/<path(?![^>]*fill=)/g, '<path fill="currentColor"')}</g>`])],
   ['Fotos & Logo', [['photo', 'Foto hochladen', '<rect x="3" y="4" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="11" r="3" fill="currentColor"/><path d="M5 21l9-7 6 5 4-3 6 5" stroke="currentColor" stroke-width="2" fill="none"/>'], ['ph', 'Foto-Platzhalter', '<rect x="3" y="4" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>'], ['phc', 'Foto im Kreis', '<circle cx="17" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>'], ['pha', 'Foto im Bogen', '<path d="M6 25V12a11 11 0 0 1 22 0v13z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>'], ['logo', 'Logo farbig', '<rect x="5" y="4" width="24" height="18" rx="4" fill="none" stroke="var(--ci)" stroke-width="2"/><path d="M10 17l5-6 4 4 3-3 3 5" stroke="var(--ci)" stroke-width="2" fill="none"/>'], ['logoL', 'Logo hell', '<rect x="5" y="4" width="24" height="18" rx="4" fill="var(--ci)"/><path d="M10 17l5-6 4 4 3-3 3 5" stroke="#fff" stroke-width="2" fill="none"/>']]]
 ];
@@ -1484,7 +1473,7 @@ side.addEventListener('click', e => {
   }
   if (k.startsWith('tx:')) { const kind = k.slice(3), full = kind === 'aquarell' || kind === 'papier' || kind === 'spritzer'; const t = texEl(kind, Object.assign(full ? { x: 0, y: 0, w: W, h: Hh } : kind === 'strich' ? C(W * .6, W * .06) : C(sq * 1.6, sq * 1.2), { color: kind === 'spritzer' ? 'ci:accent' : kind === 'strich' ? '#D7332B' : 'ci:secondary', top: kind === 'aquarell' ? .5 : undefined, op: kind === 'spritzer' ? .8 : 1 })); if (kind === 'aquarell' || kind === 'papier') { els().unshift(t); S.sel = [t.id]; renderStage(); commit(); renderProps(); } else addEl(t); }
   if (k === 'ringfoto') { const d = sq * 1.5, list = ringPhoto(W / 2, Hh / 2, d, 'ci:accent', 'photo' + (2 + Math.floor(Math.random() * 90))); list[1].tex.seed = Math.floor(Math.random() * 9999); list.forEach(x => els().push(x)); S.sel = list.map(x => x.id); renderStage(); commit(); renderProps(); }
-  if (k === 'flag' || k === 'corner') { const list = k === 'flag' ? bandsEls(0, Hh * .3, W, Math.min(Hh * .2, W * .28), ['#141414', '#DD2A1B', '#F5B731'], { name: 'Deutschland-Schwung' }) : [...bandsEls(0, 0, W, Hh * .25, ['#F2B53D', '#E05A4F', '#333333'], { profile: 'corner', name: 'Schwung oben' }), ...bandsEls(0, Hh * .75, W, Hh * .25, ['#F2B53D', '#E05A4F', '#333333'], { profile: 'corner', flipV: true, flipH: true, name: 'Schwung unten' })]; list.forEach(x => els().push(x)); S.sel = list.map(x => x.id); renderStage(); commit(); renderProps(); }
+  if (k === 'flag' || k === 'corner') { const list = k === 'flag' ? bandsEls(0, Hh * .3, W, Math.min(Hh * .2, W * .28), prof().swooshA, { name: 'Dreifarb-Schwung' }) : [...bandsEls(0, 0, W, Hh * .25, prof().swooshB, { profile: 'corner', name: 'Schwung oben' }), ...bandsEls(0, Hh * .75, W, Hh * .25, prof().swooshB, { profile: 'corner', flipV: true, flipH: true, name: 'Schwung unten' })]; list.forEach(x => els().push(x)); S.sel = list.map(x => x.id); renderStage(); commit(); renderProps(); }
   if (k === 'arrow2') { const c = C(sq * .9, sq * .5); addEl(arrowEl(c.x, c.y, c.w, c.h, '#F26A2E', r1(sq * .05))); }
   if (k === 'slash') { const c = C(sq * .6, sq * .15); addEl(slashEl(c.x, c.y, c.w, c.h, '#F26A2E')); }
   if (k === 'qr' || k === 'qrset') { const url = S.slots.qr || (prof().web ? 'https://' + prof().web : 'https://'); const s = sq * .9, c = C(s, s); const list = k === 'qr' ? [qrEl(url, c.x, c.y, s)] : qrSet(url, c.x, c.y, s, { bracket: 'ci:accent' }); list.forEach(x => els().push(x)); S.sel = list.map(x => x.id); renderStage(); commit(); renderProps(); toast('QR-Code eingefügt – Link rechts unter „QR-Code“ ändern'); }
@@ -1548,7 +1537,7 @@ function renderCol(box) {
   box.innerHTML = `<h2>Farben</h2><p class="hint">Farben aus Fotos, Logos oder vom Bildschirm aufnehmen und als Palette von <b>${esc(p.short)}</b> sammeln.</p>
   <h3>Hausfarben</h3><div class="cilist">${TOK.map(([t, n]) => { const c = p.colors[t], k = cmyk(c); return `<div class="cirow"><span class="dot" style="background:${esc(c)}"></span><b>${n}</b><span class="mono">${esc(c.toUpperCase())}</span><span class="cnt">ca. C${k[0]} M${k[1]} Y${k[2]} K${k[3]}</span></div>`; }).join('')}</div>
   <h3>Meine Palette</h3><div class="sw big">${pal.map(c => sw(c)).join('') || '<span class="hint">Noch leer – unten Farben aufnehmen.</span>'}</div>
-  <div class="row" style="margin-top:8px"><input type="color" id="palAdd" value="#1C7DC2"><button class="btn sm" id="palAddB">Hinzufügen</button>${pal.length ? '<button class="btn sm" id="palClr">Leeren</button>' : ''}</div>
+  <div class="row" style="margin-top:8px"><input type="color" id="palAdd" value="#64748B"><button class="btn sm" id="palAddB">Hinzufügen</button>${pal.length ? '<button class="btn sm" id="palClr">Leeren</button>' : ''}</div>
   <p class="hint">Antippen: auf die Auswahl anwenden. Rechts daneben kannst du eine Palettenfarbe einer Hausfarbe zuweisen.</p>
   <div class="row"><select id="palRole" style="width:auto">${TOK.map(([t, n]) => `<option value="${t}">${n}</option>`).join('')}</select><button class="btn sm" id="palRoleB">Letzte gewählte Farbe zuweisen</button></div>
   <h3>Farben entnehmen</h3><div class="tools">
@@ -1900,15 +1889,20 @@ function renderCI(box) {
   ${logoBox('logoLight', 'Logo hell (für dunkle Flächen)')}
   <h3>Hausfarben</h3>${TOK.map(([t, n]) => `<div class="row"><label>${n}</label><input type="color" data-pc="${t}" value="${esc(p.colors[t])}"><input type="text" data-pc="${t}" value="${esc(p.colors[t])}" style="width:110px"></div>`).join('')}
   <p class="hint">Weitere Farben sammelst du im Reiter Farben.</p>
+  <h3>Schwung-Farben</h3><div class="row"><label>3-farbig</label>${[0, 1, 2].map(i => `<input type="color" data-ps="A${i}" value="${esc((p.swooshA || [])[i] || '#000000')}">`).join('')}</div>
+  <div class="row"><label>Ecken</label>${[0, 1, 2].map(i => `<input type="color" data-ps="B${i}" value="${esc((p.swooshB || [])[i] || '#000000')}">`).join('')}</div>
   <h3>Schriften</h3><div class="g2"><div><label>Überschrift</label><select data-pk="fontHead">${FONTS.map(x => `<option${p.fontHead === x ? ' selected' : ''}>${x}</option>`).join('')}</select></div><div><label>Fließtext</label><select data-pk="fontBody">${FONTS.map(x => `<option${p.fontBody === x ? ' selected' : ''}>${x}</option>`).join('')}</select></div></div>
   <label class="ck"><input type="checkbox" data-pk="headUpper" ${p.headUpper ? 'checked' : ''}> Überschriften in Großbuchstaben</label>
-  <h3>Angaben</h3>${f('name', 'Name')}${f('short', 'Kurzname (Wortmarke)')}${f('claim', 'Claim / Slogan')}${f('brand1', 'Pinsel-Titel (z. B. SEESPORT)')}${f('brand2', 'Pinsel-Untertitel (z. B. LEIPZIG)')}${f('web', 'Website')}${f('insta', 'Instagram', '@…')}${f('yt', 'YouTube', '@…')}${f('address', 'Adresse')}${f('phone', 'Telefon')}${f('mail', 'E-Mail')}
+  <h3>Angaben</h3>${f('name', 'Name')}${f('short', 'Kurzname (Wortmarke)')}${f('claim', 'Claim / Slogan')}${f('brand1', 'Pinsel-Titel (z. B. SEESPORT)')}${f('brand2', 'Pinsel-Untertitel (z. B. ORT)')}${f('web', 'Website')}${f('insta', 'Instagram', '@…')}${f('yt', 'YouTube', '@…')}${f('address', 'Adresse')}${f('phone', 'Telefon')}${f('mail', 'E-Mail')}
   <h3>Für KI & SEO</h3>${ta('tone', 'Tonalität')}${ta('audience', 'Zielgruppe')}${ta('keywords', 'Stamm-Keywords (Komma)', 3)}${ta('hashtags', 'Stamm-Hashtags', 3)}
+  <h3>CI sichern &amp; laden</h3><p class="hint">Deine CI (Farben, Schriften, Texte, Logos) liegt nur in diesem Browser, nicht im Code. Mit der Datei stellst du sie nach dem Löschen der Browserdaten oder auf einem anderen Gerät wieder her. Die Datei nie öffentlich ablegen.</p>
+  <div class="row" style="flex-wrap:wrap"><button class="btn sm" data-ci-exp="1">CI als Datei sichern</button><button class="btn sm" data-ci-imp="1">CI aus Datei laden</button></div>
   <div class="row" style="margin-top:12px"><button class="btn sm" data-ci-reset="1">Auf Startwerte zurücksetzen</button></div>`;
 }
 let ciT; const saveP = () => { clearTimeout(ciT); ciT = setTimeout(saveProfiles, 600); };
 side.addEventListener('input', e => {
   const t = e.target, p = prof();
+  if (t.dataset.ps) { const g = t.dataset.ps[0], i = +t.dataset.ps[1], key = 'swoosh' + g; if (!/^#[0-9a-f]{6}$/i.test(t.value)) return; p[key] = (p[key] || []).slice(); p[key][i] = t.value; saveP(); return; }
   if (t.dataset.pc) { const v = t.value; if (!/^#[0-9a-f]{6}$/i.test(v)) return; p.colors[t.dataset.pc] = v; $$(`[data-pc="${t.dataset.pc}"]`).forEach(x => { if (x !== t) x.value = v; }); applyAccent(); renderStage(); renderInst(); saveP(); }
   if (t.dataset.pk) { p[t.dataset.pk] = t.type === 'checkbox' ? t.checked : t.value; if (/font|headUpper/.test(t.dataset.pk)) { loadFonts().then(() => { S.doc.pages.forEach(pg => pg.els.forEach(fit)); renderStage(); }); if (t.dataset.pk === 'headUpper') S.doc.pages.forEach(pg => pg.els.filter(x => x.slot === 'headline').forEach(x => { x.upper = t.checked; fit(x); })); } S.doc.pages.forEach(pg => pg.els.forEach(fit)); renderStage(); saveP(); }
 });
@@ -1940,7 +1934,43 @@ side.addEventListener('click', async e => {
   if (b.dataset.lgAuto) autoLight();
   if (b.dataset.lgCol) { S.extract = await extractColors(p.logo.src, 6); gotoTab('col'); }
   if (b.dataset.ciReset) { const keep = { logo: p.logo, logoLight: p.logoLight, palette: p.palette }; P[S.inst] = Object.assign(JSON.parse(JSON.stringify(DEF[S.inst])), keep); setInst(S.inst); saveProfiles(); }
+  if (b.dataset.ciExp) { try { await ciExport(); } catch (err) { toast('CI konnte nicht gesichert werden.'); } }
+  if (b.dataset.ciImp) fileCI.click();
 });
+
+/* ===== CI sichern & laden (CI liegt nur im Browser, nie im Code) ===== */
+const blobToURL = bl => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(bl); });
+async function logoData(l) { if (!l || !l.src) return null; if (String(l.src).startsWith('data:')) return l; try { return { ...l, src: await blobToURL(await (await fetch(l.src)).blob()) }; } catch (e) { return null; } }
+async function ciExport() {
+  const out = {};
+  for (const k of Object.keys(P)) { const q = JSON.parse(JSON.stringify(P[k])); q.logo = await logoData(P[k].logo); q.logoLight = await logoData(P[k].logoLight); out[k] = q; }
+  await saveFile('oeffikoje-ci-privat.json', JSON.stringify({ app: 'oeffikoje-ci', v: 1, P: out }, null, 1));
+}
+const HEX6 = /^#[0-9a-f]{6}$/i;
+async function ciImport(d) {
+  if (!d || d.app !== 'oeffikoje-ci' || !d.P || typeof d.P !== 'object') throw new Error('keine CI-Datei');
+  let n = 0;
+  for (const k of Object.keys(DEF)) {
+    const sp = d.P[k]; if (!sp || typeof sp !== 'object') continue;
+    const q = JSON.parse(JSON.stringify(DEF[k]));
+    for (const f of Object.keys(DEF[k])) {
+      if (!(f in sp) || f === 'logo' || f === 'logoLight' || f === 'colors') continue;
+      const v = sp[f], dv = DEF[k][f];
+      if (f === 'palette') { if (Array.isArray(v)) q[f] = v.filter(c => HEX6.test(c)).slice(0, 40); }
+      else if (f === 'swooshA' || f === 'swooshB') { if (Array.isArray(v) && v.length === 3 && v.every(c => HEX6.test(c))) q[f] = v.slice(); }
+      else if (f === 'fontHead' || f === 'fontBody') { if (FONTS.includes(v)) q[f] = v; }
+      else if (typeof dv === 'boolean') { if (typeof v === 'boolean') q[f] = v; }
+      else if (typeof dv === 'string') { if (typeof v === 'string') q[f] = v.slice(0, 600); }
+    }
+    for (const t of Object.keys(DEF[k].colors)) if (HEX6.test(sp.colors?.[t] || '')) q.colors[t] = sp.colors[t];
+    for (const f of ['logo', 'logoLight']) { const l = sp[f]; if (l && typeof l.src === 'string' && /^data:image\//.test(l.src)) { try { const bl = await (await fetch(l.src)).blob(); q[f] = { src: await storeBlob(bl, l.src), w: +l.w || 0, h: +l.h || 0 }; } catch (e) { } } }
+    P[k] = q; n++;
+  }
+  if (!n) throw new Error('leer');
+  setInst(S.inst); renderCI(side); await saveProfiles(); toast('CI geladen (' + n + ' Profile)');
+}
+const fileCI = fileInput('.json,application/json');
+fileCI.addEventListener('change', async () => { const f = fileCI.files[0]; if (!f) return; try { await ciImport(JSON.parse(await f.text())); } catch (err) { toast('Das ist keine gültige CI-Datei.'); } fileCI.value = ''; });
 
 /* ===== KI ===== */
 const KINDS = ['Bericht / Rückblick', 'Ankündigung / Termin', 'Ergebnis / Platzierung', 'Zitat / Statement', 'Mitgliederwerbung / Aufruf', 'Sponsorendank', 'Flyer / Plakat-Text', 'Sonstiges'];
@@ -1951,8 +1981,8 @@ function renderKI(box) {
   box.innerHTML = `<h2>Inhalte mit KI</h2><p class="hint">Stichpunkte rein – Grafiktexte, Posts mit Hashtags, Homepage-Artikel und SEO-Daten im Stil von <b>${esc(p.short)}</b> raus.</p>
   <div class="fld"><label>Anlass</label><select id="kiKind">${KINDS.map(k => `<option${KI.kind === k ? ' selected' : ''}>${k}</option>`).join('')}</select></div>
   <div class="fld"><label>Kanäle</label><div class="chips">${CHANNELS.map(([k, n]) => `<button class="chip${KI.ch[k] ? ' on' : ''}" data-ch="${k}">${n}</button>`).join('')}</div></div>
-  <div class="fld"><label>Infos (was, wann, wo, wer, Ergebnisse, Zitate)</label><textarea id="kiInfos" rows="7" placeholder="z. B. Sa 14.9. Saisonabschluss am Cospudener See, 3 Kutter, Jugend gewinnt Ruderrennen gegen Eltern, Grillen, Danke an Bäckerei Müller">${esc(KI.infos)}</textarea></div>
-  <div class="fld"><label>Fokus-Keyword (optional)</label><input type="text" id="kiFocus" value="${esc(KI.focus)}" placeholder="z. B. Kutterrudern Leipzig"></div>
+  <div class="fld"><label>Infos (was, wann, wo, wer, Ergebnisse, Zitate)</label><textarea id="kiInfos" rows="7" placeholder="z. B. Sa 14.9. Saisonabschluss am See, 3 Kutter, Jugend gewinnt Ruderrennen gegen Eltern, Grillen, Danke an Bäckerei Müller">${esc(KI.infos)}</textarea></div>
+  <div class="fld"><label>Fokus-Keyword (optional)</label><input type="text" id="kiFocus" value="${esc(KI.focus)}" placeholder="z. B. Kutterrudern"></div>
   <div class="fld"><label>Zusatzwunsch (optional)</label><input type="text" id="kiExtra" value="${esc(KI.extra)}" placeholder="z. B. Sponsoren erwähnen, besonders kurz"></div>
   <div class="row"><button class="btn sm" id="kiPhoto">${S.photoAI ? 'Foto gewählt ✓' : 'Foto für Alt-Text & Design'}</button></div>
   <label class="ck"><input type="checkbox" id="kiApply" ${KI.apply ? 'checked' : ''}> Ergebnis direkt ins Design übernehmen</label>
@@ -2279,7 +2309,7 @@ $('#remixBtn').addEventListener('click', remixPage);
 
 /* ===== Vereins-Fotobibliothek ===== */
 const LIB_TAGS = ['Kutterrudern', 'Kuttersegeln', 'Jollensegeln', 'Jugend', 'Wurfleine', 'Knoten', 'Schwimmen', 'Geländelauf', 'Regatta', 'Hafen', 'Team', 'Training', 'Event', 'Natur', 'Grafik'];
-const TAG_SYN = { Kutterrudern: ['kutter', 'rudern', 'ruder', 'riemen', 'd-cup'], Kuttersegeln: ['kuttersegel', 'kutter', 'segel', 'zk 10', 'zk10'], Jollensegeln: ['jolle', 'opti', 'ixylon', 'segeln', 'segel'], Jugend: ['jugend', 'kinder', 'kids', 'junior', 'jugendliche'], Wurfleine: ['wurfleine', 'werfen', 'wurf'], Knoten: ['knoten', 'palstek', 'stek', 'seemannsknoten'], Schwimmen: ['schwimm'], Geländelauf: ['lauf', 'gelände', 'laufen'], Regatta: ['regatta', 'meisterschaft', 'cup', 'rennen', 'wettkampf', 'pokal'], Hafen: ['hafen', 'cospudener', 'steg', 'see'], Team: ['team', 'mannschaft', 'crew', 'verein', 'mitglied'], Training: ['training', 'trainieren', 'üben', 'probetraining'], Event: ['fest', 'feier', 'grill', 'saison', 'offenen tür', 'party'], Natur: ['natur', 'umwelt', 'sonnenuntergang'], Grafik: ['logo', 'grafik'] };
+const TAG_SYN = { Kutterrudern: ['kutter', 'rudern', 'ruder', 'riemen', 'd-cup'], Kuttersegeln: ['kuttersegel', 'kutter', 'segel', 'zk 10', 'zk10'], Jollensegeln: ['jolle', 'opti', 'ixylon', 'segeln', 'segel'], Jugend: ['jugend', 'kinder', 'kids', 'junior', 'jugendliche'], Wurfleine: ['wurfleine', 'werfen', 'wurf'], Knoten: ['knoten', 'palstek', 'stek', 'seemannsknoten'], Schwimmen: ['schwimm'], Geländelauf: ['lauf', 'gelände', 'laufen'], Regatta: ['regatta', 'meisterschaft', 'cup', 'rennen', 'wettkampf', 'pokal'], Hafen: ['hafen', 'steg', 'see'], Team: ['team', 'mannschaft', 'crew', 'verein', 'mitglied'], Training: ['training', 'trainieren', 'üben', 'probetraining'], Event: ['fest', 'feier', 'grill', 'saison', 'offenen tür', 'party'], Natur: ['natur', 'umwelt', 'sonnenuntergang'], Grafik: ['logo', 'grafik'] };
 const LIB = { items: [], loaded: false, filter: 'alle', open: null, sel: new Set(), busy: false };
 const IDB = { db: null, open() { if (this.db) return Promise.resolve(this.db); return new Promise((res, rej) => { let r; try { r = indexedDB.open('oeffikoje', 1); } catch (e) { return rej(e); } r.onupgradeneeded = () => r.result.createObjectStore('photos', { keyPath: 'id' }); r.onsuccess = () => res(this.db = r.result); r.onerror = () => rej(r.error); }); },
   async all() { const db = await this.open(); return new Promise((res, rej) => { const q = db.transaction('photos').objectStore('photos').getAll(); q.onsuccess = () => res(q.result || []); q.onerror = () => rej(q.error); }); },
@@ -2422,7 +2452,7 @@ side.addEventListener('click', async e => {
 function renderPlan(box) {
   const p = prof();
   let h = `<h2>Creator</h2>${modeSeg()}<p class="hint">Termine rein – fertige Ankündigungen, Erinnerungen und ein Übersichtspost raus, jeweils mit Postingdatum, Caption und Hashtags.</p>
-  <div class="fld"><label>Termine – eine Zeile pro Termin: Datum | Titel | Ort | Info</label><textarea id="plEv" rows="7" placeholder="12.04.2027 | Saisonstart | Hafen Cospudener See | 10 Uhr, mit Grillen&#10;03.05.2027 | D-Cup Kutterrudern | Westufer&#10;14.06.2027 | Tag der offenen Tür | Am Stausee 4 | Probetraining für alle">${esc(PLAN.events)}</textarea></div>
+  <div class="fld"><label>Termine – eine Zeile pro Termin: Datum | Titel | Ort | Info</label><textarea id="plEv" rows="7" placeholder="12.04.2027 | Saisonstart | Hafen am See | 10 Uhr, mit Grillen&#10;03.05.2027 | D-Cup Kutterrudern | Westufer&#10;14.06.2027 | Tag der offenen Tür | Am Stausee 4 | Probetraining für alle">${esc(PLAN.events)}</textarea></div>
   <div class="g2"><div><label>Ankündigung</label><select id="plPre">${[3, 5, 7, 10, 14].map(n => `<option value="${n}"${PLAN.pre === n ? ' selected' : ''}>${n} Tage vorher</option>`).join('')}</select></div><div></div></div>
   <label class="ck"><input type="checkbox" id="plRem" ${PLAN.remind ? 'checked' : ''}> Erinnerung am Vortag</label>
   <label class="ck"><input type="checkbox" id="plOv" ${PLAN.overview ? 'checked' : ''}> Übersichtspost mit allen Terminen</label>
@@ -2950,12 +2980,10 @@ async function saveProfiles() {
   if (DB && UID) { try { await DB.doc(`data/users/${UID}/profiles`).set(JSON.parse(JSON.stringify(data))); } catch (e) { } }
   if (!LS.set('oeffi-profiles', data) && !(DB && UID)) toast('CI konnte nicht gespeichert werden (Logo zu groß?)');
 }
-const OLD_DEF = { lsc: { colors: { primary: '#0E3A66', secondary: '#1C7DC2', accent: '#E4002B', light: '#EEF5FB', dark: '#0A1F33' }, fontHead: 'Montserrat', fontBody: 'Open Sans' }, dssv: { colors: { primary: '#002F6C', secondary: '#0072BC', accent: '#FFC20E', light: '#EEF3FA', dark: '#001A3D' }, fontHead: 'Barlow Condensed', fontBody: 'Barlow' } };
 function mergeProfiles(saved) {
   if (!saved || !saved.P) return;
   for (const k of Object.keys(DEF)) if (saved.P[k]) {
     const sp = JSON.parse(JSON.stringify(saved.P[k]));
-    if ((saved.v || 1) < 3 && OLD_DEF[k]) { if (JSON.stringify(sp.colors) === JSON.stringify(OLD_DEF[k].colors)) delete sp.colors; if (sp.fontHead === OLD_DEF[k].fontHead) { delete sp.fontHead; delete sp.headUpper; } if (sp.fontBody === OLD_DEF[k].fontBody) delete sp.fontBody; if (!sp.palette || !sp.palette.length) delete sp.palette; }
     P[k] = Object.assign(JSON.parse(JSON.stringify(DEF[k])), sp, { colors: Object.assign({}, DEF[k].colors, sp.colors || {}) });
   }
 }
@@ -2991,7 +3019,7 @@ async function renderPrj(box) {
   box.innerHTML = `<h2>Projekte</h2><div class="fld"><label>Name</label><input type="text" id="pName" value="${esc(S.pname)}" placeholder="z. B. Saisonauftakt 2027"></div>
   <div class="row" style="flex-wrap:wrap"><button class="btn pri sm" id="pSave">${S.pid ? 'Speichern' : 'Als Projekt speichern'}</button><button class="btn sm" id="pNew">Neues Design</button><button class="btn sm" id="pImp">Projektdatei öffnen</button></div>
   <p class="hint">${DB && UID ? 'Projekte liegen in deinem Claude-Konto und sind von jedem Gerät aus erreichbar.' : 'Projekte werden in diesem Browser gespeichert. Für andere Geräte: Projektdatei exportieren.'}</p><h3>Gespeichert</h3><div id="pList"><div class="busy">Lade …</div></div>
-  <h3>App</h3><div class="row"><div class="appicon">${ICON_SVG}</div><div><b>Öffikoje</b><p class="hint" style="margin:2px 0 6px">Dein CI-Werkzeug für LSC, LSV Sachsen und DSSV.</p><button class="btn sm" id="iconDl">App-Icon als PNG</button></div></div>`;
+  <h3>App</h3><div class="row"><div class="appicon">${ICON_SVG}</div><div><b>Öffikoje</b><p class="hint" style="margin:2px 0 6px">Dein CI-Werkzeug für Vereine und Verbände.</p><button class="btn sm" id="iconDl">App-Icon als PNG</button></div></div>`;
   const list = await listProjects(); const lb = $('#pList'); if (!lb) return;
   lb.innerHTML = list.length ? list.map(p => `<div class="lay"><span class="nm" data-popen="${esc(p.id)}">${esc(p.name || 'Unbenannt')}</span><span class="ty">${esc(P[p.inst]?.short || '')} · ${esc((SCREEN[p.fmt] || PRINT[p.fmt])?.n || 'eigen')}</span><button data-pdel="${esc(p.id)}" title="Löschen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></div>`).join('') : '<p class="empty">Noch keine Projekte gespeichert.</p>';
   lb._list = list;
