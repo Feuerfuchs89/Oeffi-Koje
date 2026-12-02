@@ -59,7 +59,7 @@ const SAMPLE = { label: 'Vereinsleben', headline: 'Saisonauftakt am See', sub: '
 
 let P = { p1: BLANK(NEWNAME) };
 const firstInst = () => Object.keys(P)[0];
-const S = { inst: 'p1', fmt: 'ig45', doc: null, pg: 0, sel: [], tool: 'select', zoom: 0, scale: 1, ai: null, slots: { ...SAMPLE }, tab: 'cr', pid: null, pname: '', photoAI: null, clip: null, nodeSel: null, pen: null, extract: null, expScale: 1,
+const S = { inst: 'p1', fmt: 'ig45', doc: null, pg: 0, sel: [], tool: 'select', zoom: 0, scale: 1, ai: null, slots: { ...SAMPLE }, tab: 'home', pid: null, pname: '', photoAI: null, clip: null, nodeSel: null, pen: null, extract: null, expScale: 1,
   trace: { colors: 6, detail: 'mittel', smooth: true, removeBg: false, snap: false, src: 'sel' } };
 const IMG = {};
 const H = { stack: [], i: -1 };
@@ -1002,6 +1002,7 @@ function buildStyle(name) {
   const sky = (top, o = {}) => Object.assign(texEl('aquarell', { color: SKY, top, seed: o.seed || 11, x: 0, y: 0, w: o.w || 1080, h: o.h || 1350, name: 'Aquarell-Himmel', locked: false }), { full: true });
   const brand = (y, s1 = 200, s2 = 92, w = 1080) => { const b1 = T({ text: brand1, font: M, size: s1, color: AC, align: 'center', upper: true, lh: 1, x: 20, w: w - 40, y, rot: -2, slot: 'brand1', name: 'Titel', sh: { x: 0, y: 6, b: 12, c: '#000000', a: .22 } }); const b2 = T({ text: brand2, font: M, size: s2, color: AC, align: 'center', upper: true, lh: 1, x: 20, w: w - 40, y: y + b1.h * .92, rot: -2, slot: 'brand2', name: 'Untertitel', sh: { x: 0, y: 4, b: 8, c: '#000000', a: .2 } }); return [b1, b2]; };
   let bg = '#ffffff', native = STYLE_TPLS.find(t => t[0] === name)[3], pages = null;
+  if (typeof XTPL !== 'undefined' && XTPL[name]) { const r = XTPL[name]({ T: o => T(Object.assign({ align: 'center' }, o)), out, sky, brand, AC, SKY, M, D, url, p, brand1, brand2 }) || {}; if (r.bg) bg = r.bg; if (r.pages) pages = r.pages; }
   if (name === 'plakat_kreise') {
     out.push(sky(.5), ...brand(40));
     [[160, 470, 290, AC], [150, 800, 230, SKY], [150, 1060, 200, '#F08A3C'], [920, 470, 290, '#4CAF50'], [930, 800, 230, '#9AA3AD'], [930, 1060, 200, '#E53935']].forEach(([cx, cy, d, c], i) => out.push(...ringPhoto(cx, cy, d, c, i ? 'photo' + (i + 1) : 'photo')));
@@ -1402,7 +1403,7 @@ function loadFonts() {
 const side = $('#side');
 $('#rail').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (!b) return; S.tab = b.dataset.tab; $$('#rail button').forEach(x => x.classList.toggle('on', x === b)); renderSide(); side.scrollTop = 0; });
 function renderSide() {
-  ({ cr: b => CR.mode === 'plan' ? renderPlan(b) : renderCreator(b), lib: renderLib, ki: renderKI, tpl: renderTpls, add: renderAdd, vec: renderVec, col: renderCol, lay: renderLayTab, druck: renderDruck, ci: renderCI, prj: renderPrj })[S.tab]?.(side);
+  ({ home: renderHome, cr: b => CR.mode === 'plan' ? renderPlan(b) : renderCreator(b), lib: renderLib, ki: renderKI, tpl: renderTpls, add: renderAdd, vec: renderVec, col: renderCol, lay: renderLayTab, druck: renderDruck, ci: renderCI, prj: renderPrj })[S.tab]?.(side);
 }
 function gotoTab(t) { S.tab = t; $$('#rail button').forEach(x => x.classList.toggle('on', x.dataset.tab === t)); renderSide(); }
 
@@ -1413,13 +1414,15 @@ function renderTpls(box) {
   syncSlots(); const d = S.doc, cat = S.tplCat || 'alle';
   const list = TPLS.filter(t => cat === 'alle' || t[2] === cat);
   box.innerHTML = `<h2>Vorlagen</h2><p class="hint">${TPLS.length} Vorlagen im Design von <b>${esc(prof().short)}</b>, gerade für ${esc(fmtName())}. Texte und Fotos wandern mit.</p>
+  <div class="hsearch"><input type="search" id="tplQ" placeholder="Vorlage suchen, z. B. Termin, Zitat, Ergebnis …" value="${esc(S.tplQ || '')}" autocomplete="off"></div>
   <div class="chips" style="margin-bottom:12px">${CATS.map(([k, n]) => `<button class="chip${cat === k ? ' on' : ''}" data-tcat="${k}">${n}</button>`).join('')}</div>
   <div class="tpls">${list.map(([k, n, c, nat]) => {
     let t; try { t = buildTpl(k, d.w, d.h, S.slots); } catch (e) { console.error(k, e); return ''; }
     const pg = t.pages ? t.pages[0] : t, nf = nat && NATIVE_FMT[nat.join('x')], off = nat && Math.abs(Math.log((d.w / d.h) / (nat[0] / nat[1]))) > .15;
     return `<div class="tpl${d.tpl === k ? ' on' : ''}" data-tpl="${k}" role="button" tabindex="0"><svg viewBox="0 0 ${d.w} ${d.h}" style="${col(pg.bg) ? '' : 'background:#fff'}">${pageSvg({ bg: pg.bg, els: pg.els }, 'thumb')}</svg><b>${esc(n)}</b>${nf ? `<span class="tfmt">${off ? `<button class="chip mini" data-tplfmt="${k}" data-fmtk="${nf}">für ${ASP_N[nf]} anlegen</button>` : `<i>ideal: ${ASP_N[nf]}</i>`}</span>` : ''}</div>`;
   }).join('')}</div><p class="foot">Vorlagen passen sich jedem Format an; „für … anlegen“ stellt das ideale Format ein. Danach ist jedes Element frei verschiebbar, drehbar und skalierbar.</p>`;
-}
+
+  if (S.tplQ) box.querySelectorAll('.tpl').forEach(t => t.style.display = t.textContent.toLowerCase().includes(S.tplQ) ? '' : 'none');}
 side.addEventListener('click', e => {
   const c = e.target.closest('[data-tcat]'); if (c) { S.tplCat = c.dataset.tcat; renderTpls(side); return; }
   const f = e.target.closest('[data-tplfmt]'); if (f) { S.doc.tpl = f.dataset.tplfmt; setFormat(f.dataset.fmtk); applyTpl(f.dataset.tplfmt); toast('Format und Vorlage angelegt'); return; }
@@ -1448,7 +1451,7 @@ const ADD = [
   ['Fotos & Logo', [['photo', 'Foto hochladen', '<rect x="3" y="4" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="11" r="3" fill="currentColor"/><path d="M5 21l9-7 6 5 4-3 6 5" stroke="currentColor" stroke-width="2" fill="none"/>'], ['ph', 'Foto-Platzhalter', '<rect x="3" y="4" width="28" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>'], ['phc', 'Foto im Kreis', '<circle cx="17" cy="13" r="11" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>'], ['pha', 'Foto im Bogen', '<path d="M6 25V12a11 11 0 0 1 22 0v13z" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/>'], ['logo', 'Logo farbig', '<rect x="5" y="4" width="24" height="18" rx="4" fill="none" stroke="var(--ci)" stroke-width="2"/><path d="M10 17l5-6 4 4 3-3 3 5" stroke="var(--ci)" stroke-width="2" fill="none"/>'], ['logoL', 'Logo hell', '<rect x="5" y="4" width="24" height="18" rx="4" fill="var(--ci)"/><path d="M10 17l5-6 4 4 3-3 3 5" stroke="#fff" stroke-width="2" fill="none"/>']]]
 ];
 function renderAdd(box) {
-  box.innerHTML = `<h2>Elemente</h2><p class="hint">Neue Elemente nehmen automatisch Farben und Schriften der gewählten Institution an.</p>` + ADD.map(([g, list]) => `<h3>${g}</h3><div class="tools">${list.map(t => `<button class="tool" data-add="${t[0]}"><svg viewBox="0 0 34 26">${t[2]}</svg>${t[1]}</button>`).join('')}</div>`).join('') + `<p class="foot">Fotos und SVG-Dateien kannst du auch direkt auf die Arbeitsfläche ziehen.</p>`;
+  box.innerHTML = `<h2>Elemente</h2><p class="hint">Neue Elemente nehmen automatisch Farben und Schriften des gewählten Profils an.</p><div class="hsearch"><input type="search" id="addQ" placeholder="Element suchen, z. B. Anker, Sticker, Flagge …" autocomplete="off"></div>` + ADD.map(([g, list]) => `<h3>${g}</h3><div class="tools">${list.map(t => `<button class="tool" data-add="${t[0]}"><svg viewBox="0 0 34 26">${t[2]}</svg>${t[1]}</button>`).join('')}</div>`).join('') + addExtra() + `<p class="foot">Fotos und SVG-Dateien kannst du auch direkt auf die Arbeitsfläche ziehen.</p>`;
 }
 side.addEventListener('click', e => {
   const b = e.target.closest('[data-add]'); if (!b) return; const W = S.doc.w, Hh = S.doc.h, u = unitU(), k = b.dataset.add;
@@ -1899,7 +1902,7 @@ function renderCI(box) {
   <h3>Angaben</h3>${f('name', 'Name')}${f('short', 'Kurzname (Wortmarke)')}${f('claim', 'Claim / Slogan')}${f('brand1', 'Pinsel-Titel (z. B. SEESPORT)')}${f('brand2', 'Pinsel-Untertitel (z. B. ORT)')}${f('web', 'Website')}${f('insta', 'Instagram', '@…')}${f('yt', 'YouTube', '@…')}${f('address', 'Adresse')}${f('phone', 'Telefon')}${f('mail', 'E-Mail')}
   <h3>Für KI & SEO</h3>${ta('tone', 'Tonalität')}${ta('audience', 'Zielgruppe')}${ta('keywords', 'Stamm-Keywords (Komma)', 3)}${ta('hashtags', 'Stamm-Hashtags', 3)}
   <h3>CI sichern &amp; laden</h3><p class="hint">Deine CI (Farben, Schriften, Texte, Logos) liegt nur in diesem Browser, nicht im Code. Mit der Datei stellst du sie nach dem Löschen der Browserdaten oder auf einem anderen Gerät wieder her. Die Datei nie öffentlich ablegen.</p>
-  <div class="row" style="flex-wrap:wrap"><button class="btn sm" data-ci-exp="1">CI als Datei sichern</button><button class="btn sm" data-ci-imp="1">CI aus Datei laden</button></div>
+  <div class="row" style="flex-wrap:wrap"><button class="btn sm" data-ci-exp="1">CI als Datei sichern</button><button class="btn sm" data-ci-imp="1">CI aus Datei laden</button><button class="btn sm" data-ci-paste="1">CI-Text einfügen</button></div>
   <div class="row" style="margin-top:12px"><button class="btn sm" data-ci-reset="1">Auf Startwerte zurücksetzen</button></div>`;
 }
 let ciT; const saveP = () => { clearTimeout(ciT); ciT = setTimeout(saveProfiles, 600); };
@@ -1940,6 +1943,7 @@ side.addEventListener('click', async e => {
   if (b.dataset.ciDel) { if (!confirm('Profil „' + p.short + '“ mit Farben und Logos wirklich löschen?')) return; delete P[S.inst]; if (!Object.keys(P).length) P['p' + uid()] = BLANK(NEWNAME); setInst(firstInst()); saveProfiles(); toast('Profil gelöscht'); }
   if (b.dataset.ciExp) { try { await ciExport(); } catch (err) { toast('CI konnte nicht gesichert werden.'); } }
   if (b.dataset.ciImp) fileCI.click();
+  if (b.dataset.ciPaste) { const t = prompt('Inhalt der Datei oeffikoje-ci-privat.json hier einfügen:'); if (t) ciImportText(t); }
 });
 
 /* ===== CI sichern & laden (CI liegt nur im Browser, nie im Code) ===== */
@@ -1952,7 +1956,7 @@ async function ciExport() {
 }
 const HEX6 = /^#[0-9a-f]{6}$/i;
 async function ciImport(d) {
-  if (!d || d.app !== 'oeffikoje-ci' || !d.P || typeof d.P !== 'object') throw new Error('keine CI-Datei');
+  if (!d || !d.P || typeof d.P !== 'object') throw new Error('keine CI-Datei');
   let n = 0;
   for (const k of Object.keys(d.P).filter(x => /^[a-z0-9_-]{1,24}$/i.test(x)).slice(0, 12)) {
     const sp = d.P[k]; if (!sp || typeof sp !== 'object') continue;
@@ -1975,8 +1979,9 @@ async function ciImport(d) {
   if (!(S.inst in P)) S.inst = firstInst();
   setInst(S.inst); renderCI(side); await saveProfiles(); toast('CI geladen: ' + n + (n === 1 ? ' Profil' : ' Profile'));
 }
-const fileCI = fileInput('.json,application/json');
-fileCI.addEventListener('change', async () => { const f = fileCI.files[0]; if (!f) return; try { await ciImport(JSON.parse(await f.text())); } catch (err) { toast('Das ist keine gültige CI-Datei.'); } fileCI.value = ''; });
+async function ciImportText(t) { try { await ciImport(JSON.parse(String(t).replace(/^\uFEFF/, '').trim())); } catch (err) { toast(err instanceof SyntaxError ? 'Das ist kein gültiger CI-Text (JSON).' : 'Das ist keine gültige CI-Datei.', 5000); } }
+const fileCI = fileInput('*/*');
+fileCI.addEventListener('change', async () => { const f = fileCI.files[0]; if (!f) return; await ciImportText(await f.text()); fileCI.value = ''; });
 
 /* ===== KI ===== */
 const KINDS = ['Bericht / Rückblick', 'Ankündigung / Termin', 'Ergebnis / Platzierung', 'Zitat / Statement', 'Mitgliederwerbung / Aufruf', 'Sponsorendank', 'Flyer / Plakat-Text', 'Sonstiges'];
@@ -2102,6 +2107,7 @@ function renderAIOut() {
   if (ig.caption) h += box('igC', 'Instagram-Caption', ig.caption + (tags ? '\n\n' + tags : ''), 2200, 8);
   if (a.facebook?.text) h += box('fbT', 'Facebook', a.facebook.text, 0, 6);
   if (a.homepage?.html) { h += box('hpT', 'Homepage-Titel', a.homepage.titel || '', 70, 2) + box('hpTe', 'Teaser / Auszug', a.homepage.teaser || '', 300, 3); h += `<div class="card"><h4>Homepage-Artikel<span class="cnt">${String(a.homepage.html).replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length} Wörter</span></h4><div class="prev" id="hpPrev"></div><div class="row" style="margin:6px 0 0"><button class="btn sm" data-copy="html">HTML kopieren</button></div><p class="hint">In WordPress: Block „Individuelles HTML“ oder Code-Editor.</p></div>`; }
+  if (a.homepage?.html) h += wpCardHTML();
   if (a.youtube?.titel) h += box('ytT', 'YouTube-Titel', a.youtube.titel, 70, 2) + box('ytD', 'YouTube-Beschreibung', a.youtube.beschreibung || '', 5000, 6) + box('ytG', 'YouTube-Tags', (a.youtube.tags || []).join(', '), 500, 2);
   if (a.whatsapp?.text) h += box('waT', 'WhatsApp-Kanal', a.whatsapp.text, 0, 4);
   out.innerHTML = h; const pv = $('#hpPrev'); if (pv) pv.appendChild(sanitizeHTML(a.homepage.html));
@@ -2157,7 +2163,7 @@ function localTexts() {
   const p = prof(), lines = CR.infos.split('\n').map(s => s.trim()).filter(Boolean), kw = (CR.focus || p.keywords.split(',')[0] || '').trim();
   const head = (lines[0] || '').split(/\s+/).slice(0, 6).join(' '), sub = (lines[1] || '').split(/\s+/).slice(0, 14).join(' '), body = lines.join('. ').replace(/\.\./g, '.');
   const tags = p.hashtags.split(/\s+/).filter(Boolean);
-  return { _local: true, grafik: { headline: head, subline: sub, punkte: lines.slice(1, 4) }, seo: { fokus_keyword: kw, keywords: p.keywords.split(',').map(s => s.trim()).filter(Boolean).slice(0, 6), seo_titel: `${kw}: ${head}`.slice(0, 60), meta_beschreibung: `${kw} – ${body}`.slice(0, 155), slug: slugify(kw + ' ' + head), alt_text: head }, instagram: { caption: `${head}\n\n${body}\n\nMehr auf ${p.web || 'unserer Website'}`, hashtags: tags }, facebook: { text: `${body}\n\nAlle Infos: ${p.web}` }, homepage: { titel: `${kw}: ${head}`, teaser: body.slice(0, 280), html: `<p>${esc(body)}</p>` } };
+  return { _local: true, grafik: { headline: head, subline: sub, punkte: lines.slice(1, 4) }, seo: { fokus_keyword: kw, keywords: p.keywords.split(',').map(s => s.trim()).filter(Boolean).slice(0, 6), seo_titel: (kw ? `${kw}: ${head}` : head).slice(0, 60), meta_beschreibung: (kw ? `${kw} – ${body}` : body).slice(0, 155), slug: slugify(kw + ' ' + head), alt_text: head }, instagram: { caption: `${head}\n\n${body}\n\nMehr auf ${p.web || 'unserer Website'}`, hashtags: tags }, facebook: { text: `${body}\n\nAlle Infos: ${p.web}` }, homepage: { titel: kw ? `${kw}: ${head}` : head, teaser: body.slice(0, 280), html: `<p>${esc(body)}</p>` } };
 }
 function withCtx(fmt, slots, fn) {
   const sd = S.doc, ss = S.slots, f = SCREEN[fmt]; S.doc = { w: f.w, h: f.h, print: null, pages: [{ id: 'tmp', bg: '#ffffff', els: [] }] }; S.slots = slots;
@@ -2228,7 +2234,7 @@ function renderCreator(box) {
      ${row('crMeta', 'Meta-Beschreibung', a.seo?.meta_beschreibung || '', 155)}
      ${row('crTitle', 'SEO-Titel', a.seo?.seo_titel || '', 60)}
      <div class="card"><h4>Keywords & Slug</h4><p class="hint" style="margin:0 0 4px">Fokus: <b>${esc(a.seo?.fokus_keyword || '—')}</b></p><p class="hint" style="margin:0 0 4px">${esc((a.seo?.keywords || []).join(' · '))}</p><p class="mono">/${esc(a.seo?.slug || '')}</p></div>
-     ${a.seo?.alt_text ? row('crAlt', 'Alt-Text fürs Foto', a.seo.alt_text, 125) : ''}`;
+     ${a.seo?.alt_text ? row('crAlt', 'Alt-Text fürs Foto', a.seo.alt_text, 125) : ''}${a.homepage?.html ? wpCardHTML() : ''}`;
     const chk = seoChecks(a); if (chk.length) h += `<ul class="chk">${chk.map(([ok, t]) => `<li><span class="${ok ? 'ok' : 'no'}">${ok ? '✓' : '✗'}</span> ${esc(t)}</li>`).join('')}</ul>`;
   }
   if (CR.variants.length) {
@@ -2402,7 +2408,7 @@ async function libAutoTag(btn) {
 }
 
 /* ===== Wochenplan ===== */
-const PLAN = { events: '', pre: 7, remind: true, overview: true, fmts: { ig45: true, story: true }, busy: false, items: [], texts: null };
+const PLAN = { events: '', time: '18:00', pre: 7, remind: true, overview: true, fmts: { ig45: true, story: true }, busy: false, items: [], texts: null };
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'], MON = ['Jan', 'Feb', 'März', 'April', 'Mai', 'Juni', 'Juli', 'Aug', 'Sept', 'Okt', 'Nov', 'Dez'];
 function parseEvents(txt) {
   const now = new Date(); now.setHours(0, 0, 0, 0);
@@ -2423,7 +2429,7 @@ ${evs.map((e, k) => `${k + 1}. ${fmtD(e.date)} | ${e.title}${e.place ? ' | ' + e
 Antworte AUSSCHLIESSLICH mit JSON: {"termine":[{"nr":1,"label":"","headline":"","sub":"","caption":"","erinnerung":"","hashtags":[""]}],"uebersicht":{"headline":"","sub":"","caption":"","hashtags":[""]}}
 Regeln: headline max. 5 Wörter, sub max. 12 Wörter, label 1–2 Wörter (z. B. „Save the Date“), caption 3–6 Sätze mit Handlungsaufforderung (ohne Hashtags), erinnerung 1–2 Sätze (ohne Hashtags).`;
 }
-function planLocal(evs) { const p = prof(), tags = p.hashtags.split(/\s+/).filter(Boolean); return { termine: evs.map((e, k) => ({ nr: k + 1, label: 'Save the Date', headline: e.title, sub: [e.place, e.info].filter(Boolean).join(' – '), caption: `${e.title} am ${fmtD(e.date)}${e.place ? ' – ' + e.place : ''}. ${e.info || ''} Wir freuen uns auf euch!`.replace(/\s+/g, ' '), erinnerung: `Morgen ist es so weit: ${e.title}${e.place ? ' – ' + e.place : ''}!`, hashtags: tags })), uebersicht: { headline: 'Unsere Termine', sub: 'Komm vorbei – wir freuen uns auf dich!', caption: `Unsere nächsten Termine im Überblick. Alle Infos auf ${p.web}.`, hashtags: tags } }; }
+function planLocal(evs) { const p = prof(), tags = p.hashtags.split(/\s+/).filter(Boolean); return { termine: evs.map((e, k) => ({ nr: k + 1, label: 'Save the Date', headline: e.title, sub: [e.place, e.info].filter(Boolean).join(' – '), caption: `${e.title} am ${fmtD(e.date)}${e.place ? ' – ' + e.place : ''}. ${e.info || ''} Wir freuen uns auf euch!`.replace(/\s+/g, ' '), erinnerung: `Morgen ist es so weit: ${e.title}${e.place ? ' – ' + e.place : ''}!`, hashtags: tags })), uebersicht: { headline: 'Unsere Termine', sub: 'Komm vorbei – wir freuen uns auf dich!', caption: `Unsere nächsten Termine im Überblick. Alle Infos auf ${p.web || 'unserer Website'}.`, hashtags: tags } }; }
 async function runPlan() {
   const evs = parseEvents(PLAN.events); if (!evs.length) { toast('Keine Termine erkannt – Format: 12.04.2027 | Titel | Ort'); return; }
   PLAN.busy = true; renderPlan(side); await tick(); await libLoad(); let t = null;
@@ -2459,14 +2465,14 @@ function renderPlan(box) {
   const p = prof();
   let h = `<h2>Creator</h2>${modeSeg()}<p class="hint">Termine rein – fertige Ankündigungen, Erinnerungen und ein Übersichtspost raus, jeweils mit Postingdatum, Caption und Hashtags.</p>
   <div class="fld"><label>Termine – eine Zeile pro Termin: Datum | Titel | Ort | Info</label><textarea id="plEv" rows="7" placeholder="12.04.2027 | Saisonstart | Hafen am See | 10 Uhr, mit Grillen&#10;03.05.2027 | D-Cup Kutterrudern | Westufer&#10;14.06.2027 | Tag der offenen Tür | Am Stausee 4 | Probetraining für alle">${esc(PLAN.events)}</textarea></div>
-  <div class="g2"><div><label>Ankündigung</label><select id="plPre">${[3, 5, 7, 10, 14].map(n => `<option value="${n}"${PLAN.pre === n ? ' selected' : ''}>${n} Tage vorher</option>`).join('')}</select></div><div></div></div>
+  <div class="g2"><div><label>Ankündigung</label><select id="plPre">${[3, 5, 7, 10, 14].map(n => `<option value="${n}"${PLAN.pre === n ? ' selected' : ''}>${n} Tage vorher</option>`).join('')}</select></div><div><label>Uhrzeit fürs Posten</label><input type="time" id="plTime" value="${esc(PLAN.time)}"></div></div>
   <label class="ck"><input type="checkbox" id="plRem" ${PLAN.remind ? 'checked' : ''}> Erinnerung am Vortag</label>
   <label class="ck"><input type="checkbox" id="plOv" ${PLAN.overview ? 'checked' : ''}> Übersichtspost mit allen Terminen</label>
   <div class="fld"><label>Formate</label><div class="chips">${CR_FMTS.filter(f => ['ig45', 'ig11', 'story', 'fb'].includes(f[0])).map(([k, n]) => `<button class="chip${PLAN.fmts[k] ? ' on' : ''}" data-plf="${k}">${n}</button>`).join('')}</div></div>
   <p class="hint">Fotos: ${CR.photos.length ? CR.photos.length + ' aus dem Creator' : LIB.items.length ? 'passend aus der Fotobibliothek' : 'keine – Platzhalter bleiben frei'}.</p>
   <button class="btn pri" id="plGo" style="width:100%" ${PLAN.busy ? 'disabled' : ''}>${PLAN.busy ? 'Plane …' : 'Wochenplan erstellen'}</button>`;
   if (PLAN.items.length) {
-    h += `<h3>Postingplan (${PLAN.items.length})</h3><div class="row" style="flex-wrap:wrap"><button class="btn sm pri" id="plZip">Alles als ZIP</button><button class="btn sm" id="plCopy">Plan kopieren</button></div>`;
+    h += `<h3>Postingplan (${PLAN.items.length})</h3><div class="row" style="flex-wrap:wrap"><button class="btn sm pri" id="plZip">Alles als ZIP</button><button class="btn sm" id="plIcs">In den Kalender (.ics)</button><button class="btn sm" id="plCopy">Plan kopieren</button></div>`;
     h += PLAN.items.map((v, i) => `<div class="plrow"><svg viewBox="0 0 ${v.w} ${v.h}">${v.svg}</svg><div class="plinfo"><b>${fmtD(v.when)}</b><span>${v.typ} · ${esc(CR_FMTS.find(f => f[0] === v.fmt)?.[1] || v.fmt)}${v.ev ? ' · ' + esc(v.ev.title) : ''}</span><textarea id="plT${i}" rows="3">${esc(v.text)}</textarea><div class="row" style="gap:4px;margin:4px 0 0"><button class="btn sm" data-plcopy="${i}">Text</button><button class="btn sm" data-plopen="${i}">Öffnen</button><button class="btn sm" data-plpng="${i}">PNG</button></div></div></div>`).join('');
   }
   h += aiSettingsHTML();
@@ -2493,7 +2499,7 @@ side.addEventListener('click', async e => {
       const files = [];
       for (const v of PLAN.items) { const c = await renderCanvas({ doc: v, pg: 0, scale: 1, opaque: true }); files.push({ name: planName(v) + '.png', data: await blobBytes(await toBlob(c, 'image/png')) }); await tick(); }
       const csv = '﻿Datum;Typ;Format;Termin;Datei;Text\r\n' + PLAN.items.map(v => [fmtD(v.when), v.typ, v.fmt, v.ev ? v.ev.title : '', planName(v) + '.png', v.text].map(x => '"' + String(x).replace(/"/g, '""') + '"').join(';')).join('\r\n');
-      files.push({ name: 'postingplan.csv', data: csv }, { name: 'postingplan.txt', data: planText().replace(/\n/g, '\r\n') });
+      files.push({ name: 'postingplan.csv', data: csv }, { name: 'postingplan.txt', data: planText().replace(/\n/g, '\r\n') }, { name: 'postingplan.ics', data: planICS() });
       await saveFile(slugify(prof().short) + '_wochenplan.zip', OeffiPptx.zip(files));
     } catch (err) { toast('ZIP fehlgeschlagen: ' + (err?.message || err)); }
     b.disabled = false; b.textContent = 'Alles als ZIP';
@@ -2712,6 +2718,461 @@ function makeDraggable(el, handleSel, key) {
   el.addEventListener('dblclick', e => { if (!e.target.closest(handleSel) || e.target.closest('button')) return; el.style.left = el.style.top = el.style.right = el.style.bottom = ''; delete el.dataset.moved; try { localStorage.removeItem('oeffi-pos-' + key); } catch (er) { } placeBars(); });
 }
 makeDraggable(layPop, '.lphead', 'lay'); makeDraggable(actbar, '.grip', 'act'); makeDraggable($('#pages'), '.pghead', 'pages');
+
+/* ===== Mehr kreative Elemente, Vorlagen und ein Startbildschirm ===== */
+const PAL = () => { const p = prof(); return [p.colors.accent, p.colors.secondary, p.colors.primary, ...(p.palette || []), '#F26A2E', '#4CAF50', '#F2C94C', '#E53935'].filter((c, i, a) => c && a.indexOf(c) === i); };
+const unitPoly = (pts, fill, x, y, w, h, o = {}) => mk('path', Object.assign({ x, y, w, h, bw: w, bh: h, subs: [{ c: true, n: pts.map(([a, b]) => corner(a * w, b * h)) }], fill }, o));
+const offSubs = (subs, dx, dy) => subs.map(s => ({ c: s.c, n: s.n.map(n => n.map((v, i) => v + (i % 2 ? dy : dx))) }));
+function multiPath(list, fill, o = {}) { /* list: subs in Dokument-Koordinaten → ein Pfad */
+  const all = list.flat(), bb = subsBBox(all), w = Math.max(1, bb.x1 - bb.x0), h = Math.max(1, bb.y1 - bb.y0);
+  return mk('path', Object.assign({ x: r1(bb.x0), y: r1(bb.y0), w: r1(w), h: r1(h), bw: w, bh: h, subs: offSubs(all, -bb.x0, -bb.y0), fill }, o));
+}
+function placeGroup(list, name, at) {
+  if (!list.length) return; const g = uid(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  list.forEach(e => { if (list.length > 1) e.gid = g; x0 = Math.min(x0, e.x); y0 = Math.min(y0, e.y); x1 = Math.max(x1, e.x + e.w); y1 = Math.max(y1, e.y + e.h); });
+  if (at !== false) { const dx = (at ? at.x : (S.doc.w - (x1 - x0)) / 2) - x0, dy = (at ? at.y : (S.doc.h - (y1 - y0)) / 2) - y0; list.forEach(e => { e.x = r1(e.x + dx); e.y = r1(e.y + dy); }); }
+  if (name) list[0].name = list[0].name || name;
+  els().push(...list); S.sel = list.map(e => e.id); renderStage(); commit(); renderProps(); toast(`${name || 'Element'} eingefügt – alles frei verschiebbar`, 2200);
+}
+const TX = (o) => mk('text', Object.assign({ color: '#111111', lh: 1.05, align: 'center' }, o));
+const vcenter = (t, cy) => { t.y = r1(cy - t.h / 2); return t; };
+
+/* --- Signalflaggen (Internationales Flaggenalphabet) --- */
+const FR = '#D7262E', FB = '#1E4FA3', FY = '#F7C80F', FK = '#151515', FW = '#FFFFFF';
+const hs = (cols) => cols.map((c, i) => [c, [[0, i / cols.length], [1, i / cols.length], [1, (i + 1) / cols.length], [0, (i + 1) / cols.length]]]);
+const vs = (cols) => cols.map((c, i) => [c, [[i / cols.length, 0], [(i + 1) / cols.length, 0], [(i + 1) / cols.length, 1], [i / cols.length, 1]]]);
+const sq = (c, a, b) => [c, [[a, a], [b, a], [b, b], [a, b]]];
+const quarters = (c1, c2) => [[c1, [[0, 0], [.5, 0], [.5, .5], [0, .5]]], [c2, [[.5, 0], [1, 0], [1, .5], [.5, .5]]], [c2, [[0, .5], [.5, .5], [.5, 1], [0, 1]]], [c1, [[.5, .5], [1, .5], [1, 1], [.5, 1]]]];
+const saltire = (c, t = .16) => [[c, [[0, 0], [t, 0], [1, 1 - t], [1, 1], [1 - t, 1], [0, t]]], [c, [[1, 0], [1, t], [t, 1], [0, 1], [0, 1 - t], [1 - t, 0]]]];
+const cross = (c, t = .2) => [[c, [[.5 - t / 2, 0], [.5 + t / 2, 0], [.5 + t / 2, 1], [.5 - t / 2, 1]]], [c, [[0, .5 - t / 2], [1, .5 - t / 2], [1, .5 + t / 2], [0, .5 + t / 2]]]];
+function clipBand(a, b) { /* Streifen a ≤ x+y ≤ b, auf das Einheitsquadrat geschnitten */
+  let poly = [[0, 0], [1, 0], [1, 1], [0, 1]];
+  const cut = (pts, keep, inter) => { const out = []; for (let i = 0; i < pts.length; i++) { const P = pts[i], Q = pts[(i + 1) % pts.length], kp = keep(P), kq = keep(Q); if (kp) out.push(P); if (kp !== kq) out.push(inter(P, Q)); } return out; };
+  const it = k => (P, Q) => { const s = P[0] + P[1], t = Q[0] + Q[1], u = (k - s) / (t - s); return [P[0] + (Q[0] - P[0]) * u, P[1] + (Q[1] - P[1]) * u]; };
+  poly = cut(poly, p => p[0] + p[1] >= a, it(a)); poly = cut(poly, p => p[0] + p[1] <= b, it(b)); return poly;
+}
+const SWAL = [[0, 0], [1, 0], [.72, .5], [1, 1], [0, 1]];
+const FLAGS = {
+  A: [[FW, [[0, 0], [.5, 0], [.5, 1], [0, 1]]], [FB, [[.5, 0], [1, 0], [.72, .5], [1, 1], [.5, 1]]]], B: [[FR, SWAL]], C: hs([FB, FW, FR, FW, FB]),
+  D: [[FY, [[0, 0], [1, 0], [1, 1], [0, 1]]], [FB, [[0, .25], [1, .25], [1, .75], [0, .75]]]], E: hs([FB, FR]), F: [[FW, [[0, 0], [1, 0], [1, 1], [0, 1]]], [FR, [[.5, 0], [1, .5], [.5, 1], [0, .5]]]],
+  G: vs([FY, FB, FY, FB, FY, FB]), H: vs([FW, FR]), I: [[FY, [[0, 0], [1, 0], [1, 1], [0, 1]]], ['circle', FK]], J: hs([FB, FW, FB]), K: vs([FY, FB]), L: quarters(FY, FK),
+  M: [[FB, [[0, 0], [1, 0], [1, 1], [0, 1]]], ...saltire(FW)], N: Array.from({ length: 16 }, (_, i) => { const x = i % 4, y = Math.floor(i / 4); return [(x + y) % 2 ? FW : FB, [[x / 4, y / 4], [(x + 1) / 4, y / 4], [(x + 1) / 4, (y + 1) / 4], [x / 4, (y + 1) / 4]]]; }),
+  O: [[FY, [[0, 0], [1, 1], [0, 1]]], [FR, [[0, 0], [1, 0], [1, 1]]]], P: [[FB, [[0, 0], [1, 0], [1, 1], [0, 1]]], sq(FW, .3, .7)], Q: [[FY, [[0, 0], [1, 0], [1, 1], [0, 1]]]],
+  R: [[FR, [[0, 0], [1, 0], [1, 1], [0, 1]]], ...cross(FY)], S: [[FW, [[0, 0], [1, 0], [1, 1], [0, 1]]], sq(FB, .3, .7)], T: vs([FR, FW, FB]), U: quarters(FR, FW),
+  V: [[FW, [[0, 0], [1, 0], [1, 1], [0, 1]]], ...saltire(FR)], W: [[FB, [[0, 0], [1, 0], [1, 1], [0, 1]]], sq(FW, .17, .83), sq(FR, .34, .66)], X: [[FW, [[0, 0], [1, 0], [1, 1], [0, 1]]], ...cross(FB)],
+  Y: [[FY, [[0, 0], [1, 0], [1, 1], [0, 1]]], ...[[.2, .4], [.6, .8], [1, 1.2], [1.4, 1.6], [1.8, 2]].map(([a, b]) => [FR, clipBand(a, b)])],
+  Z: [[FK, [[0, 0], [.5, .5], [0, 1]]], [FY, [[0, 0], [1, 0], [.5, .5]]], [FB, [[1, 0], [1, 1], [.5, .5]]], [FR, [[0, 1], [.5, .5], [1, 1]]]]
+};
+function flagEls(ch, x, y, w, h, rot = 0) {
+  const def = FLAGS[ch]; if (!def) return []; const out = [mk('rect', { x, y, w, h, fill: FW, stroke: '#00000030', sw: Math.max(1, w * .015), rot, name: 'Flaggengrund ' + ch })];
+  for (const [c, pts] of def) { if (c === 'circle') { out.push(mk('path', { x, y, w, h, bw: w, bh: h, subs: offSubs(ellN(w * .46, h * .6), w * .27, h * .2), fill: pts, rot, name: 'Flagge ' + ch })); continue; } if (pts.length >= 3) out.push(unitPoly(pts, c, x, y, w, h, { rot, name: 'Flagge ' + ch })); }
+  return out;
+}
+function flagLine(word, W, opts = {}) {
+  const chars = String(word || 'AHOI').toUpperCase().replace(/[ÄÖÜ]/g, m => ({ Ä: 'AE', Ö: 'OE', Ü: 'UE' }[m])).replace(/ß/g, 'SS').replace(/[^A-Z ]/g, '').slice(0, 18) || 'AHOI';
+  const n = chars.length, fw = Math.min(W * .9 / (n * 1.15), Math.min(W, S.doc.h) * .16), fh = fw * .78, gap = fw * .15, total = n * fw + (n - 1) * gap, sag = fw * .35, out = [];
+  const y0 = 0, yAt = t => y0 + 4 * sag * t * (1 - t);
+  const rope = mk('path', { x: -fw * .4, y: y0 - 2, w: total + fw * .8, h: sag + 4, bw: total + fw * .8, bh: sag + 4, subs: [{ c: false, n: Array.from({ length: 25 }, (_, i) => { const t = i / 24; return corner(t * (total + fw * .8), 2 + yAt(t)); }) }], fill: null, stroke: '#3B3B3B', sw: Math.max(2, fw * .04), name: 'Flaggenleine' });
+  out.push(rope);
+  [...chars].forEach((c, i) => { if (c === ' ') return; const cx = i * (fw + gap), t = (cx + fw * .4 + fw / 2) / (total + fw * .8), y = yAt(t) + 2, slope = 4 * sag * (1 - 2 * t) / (total + fw * .8); out.push(...flagEls(c, cx, y, fw, fh, r1(Math.atan(slope) * 57.3 * .6))); });
+  return out;
+}
+
+/* --- Sticker & Deko --- */
+function stickerEls(kind, u) {
+  const p = prof(), AC = 'ci:accent', PR = 'ci:primary', s = 300 * u, out = [];
+  if (kind === 'neu') { out.push(mkPreset('star', 0, 0, s, s, { points: 18, inner: .82, fill: AC, name: 'Burst', sh: { x: 0, y: 8 * u, b: 18 * u, c: '#000000', a: .2 } })); out.push(vcenter(TX({ text: 'NEU!', font: 'Anton', size: 96 * u, color: '#ffffff', x: 0, w: s, rot: -10, name: 'Sticker-Text' }), s / 2)); }
+  if (kind === 'std') { out.push(mk('ellipse', { x: 0, y: 0, w: s, h: s, fill: null, stroke: PR, sw: 12 * u, name: 'Stempel außen' }), mk('ellipse', { x: s * .08, y: s * .08, w: s * .84, h: s * .84, fill: null, stroke: PR, sw: 4 * u, name: 'Stempel innen' }), vcenter(TX({ text: 'SAVE\nTHE DATE', font: 'Anton', size: 70 * u, color: PR, lh: .98, x: s * .1, w: s * .8, rot: -12, name: 'Stempel-Text' }), s / 2)); out.forEach(e => e.op = .92); }
+  if (kind === 'banderole') { const w = 560 * u, h = 110 * u, t = 120 * u; out.push(unitPoly([[0, 0], [1, 0], [.72, .5], [1, 1], [0, 1]].map(([a, b]) => [1 - a, b]), 'ci:dark', -t * .6, h * .35, t, h, { name: 'Bandende links' }), unitPoly(SWAL, 'ci:dark', w - t * .4, h * .35, t, h, { name: 'Bandende rechts' }), mk('rect', { x: 0, y: 0, w, h, fill: AC, name: 'Banderole', sh: { x: 0, y: 6 * u, b: 14 * u, c: '#000000', a: .2 } }), vcenter(TX({ text: 'GEWONNEN!', font: 'Anton', size: 70 * u, color: '#ffffff', x: 0, w, name: 'Banderole-Text' }), h / 2)); }
+  if (kind === 'pill') { const w = 600 * u, h = 120 * u; out.push(mk('rect', { x: 0, y: 0, w, h, r: h / 2, fill: PR, name: 'Knopf', sh: { x: 0, y: 8 * u, b: 20 * u, c: '#000000', a: .25 } }), vcenter(TX({ text: 'Jetzt anmelden →', font: 'Montserrat', weight: 800, size: 50 * u, color: '#ffffff', x: 0, w, name: 'Knopf-Text' }), h / 2)); }
+  if (kind === 'tape') { const w = 460 * u, h = 110 * u; out.push(mk('rect', { x: 0, y: 0, w, h, fill: '#F6E7A1', op: .92, rot: -4, name: 'Klebeband', sh: { x: 0, y: 3 * u, b: 8 * u, c: '#000000', a: .15 } }), vcenter(TX({ text: 'Ahoi!', font: 'Permanent Marker', size: 66 * u, color: '#1d1d1d', x: 0, w, rot: -4, name: 'Klebeband-Text' }), h / 2)); }
+  if (kind === 'bubble') { const w = 520 * u, h = 360 * u; out.push(mkPreset('bubble', 0, 0, w, h, { fill: '#ffffff', stroke: PR, sw: 6 * u, name: 'Sprechblase', sh: { x: 0, y: 8 * u, b: 20 * u, c: '#000000', a: .15 } }), vcenter(TX({ text: 'Wusstest du schon?', font: 'Permanent Marker', size: 56 * u, color: PR, x: w * .08, w: w * .84, name: 'Blasen-Text' }), h * .4)); }
+  if (kind === 'medal') { const d = 260 * u; out.push(unitPoly([[0, 0], [1, 0], [.8, 1], [.5, .8], [.2, 1]], FB, d * .12, d * .62, d * .34, d * .62, { rot: 12, name: 'Medaillenband' }), unitPoly([[0, 0], [1, 0], [.8, 1], [.5, .8], [.2, 1]], FR, d * .54, d * .62, d * .34, d * .62, { rot: -12, name: 'Medaillenband' }), mk('ellipse', { x: 0, y: 0, w: d, h: d, fill: '#E2AE24', name: 'Medaille', sh: { x: 0, y: 8 * u, b: 16 * u, c: '#000000', a: .25 } }), mk('ellipse', { x: d * .12, y: d * .12, w: d * .76, h: d * .76, fill: '#F6D36A', name: 'Medaille innen' }), vcenter(TX({ text: '1.', font: 'Anton', size: 110 * u, color: '#7A5600', x: 0, w: d, name: 'Platz' }), d * .44), vcenter(TX({ text: 'PLATZ', font: 'Montserrat', weight: 800, size: 30 * u, color: '#7A5600', x: 0, w: d, name: 'Platz-Text' }), d * .72)); }
+  if (kind === 'swipe') { out.push(TX({ text: 'Wischen', font: 'Permanent Marker', size: 64 * u, color: PR, x: 0, y: 0, w: 320 * u, align: 'left', name: 'Hinweis' }), arrowEl(260 * u, 10 * u, 200 * u, 110 * u, AC, 10 * u)); }
+  if (kind === 'frage') { const w = 640 * u, h = 300 * u; out.push(mk('rect', { x: 0, y: 0, w, h, r: 40 * u, fill: '#ffffff', name: 'Fragekarte', sh: { x: 0, y: 10 * u, b: 30 * u, c: '#000000', a: .18 } }), mk('rect', { x: 0, y: 0, w, h: 80 * u, r: 40 * u, fill: AC, name: 'Kopf' }), mk('rect', { x: 0, y: 40 * u, w, h: 40 * u, fill: AC, name: 'Kopf' }), vcenter(TX({ text: 'STELL UNS EINE FRAGE', font: 'Montserrat', weight: 800, size: 30 * u, color: '#ffffff', x: 0, w }), 40 * u), vcenter(TX({ text: 'Hier tippen …', font: 'Montserrat', weight: 600, size: 40 * u, color: '#9AA3AD', x: 0, w }), 190 * u)); }
+  return out;
+}
+function decoEls(kind, W, Hh, u) {
+  const rnd = prng(Date.now() & 0xffff), pal = PAL(), out = [];
+  if (kind === 'konfetti') { for (let i = 0; i < 70; i++) { const c = pal[i % pal.length], x = rnd() * W, y = rnd() * Hh, s = (10 + rnd() * 18) * u; out.push(rnd() < .6 ? mk('rect', { x, y, w: s * .5, h: s * 1.3, r: s * .1, fill: c, rot: r1(rnd() * 180), name: 'Konfetti' }) : mk('ellipse', { x, y, w: s * .7, h: s * .7, fill: c, name: 'Konfetti' })); } }
+  if (kind === 'funkeln') { const star = [[.5, 0], [.6, .4], [1, .5], [.6, .6], [.5, 1], [.4, .6], [0, .5], [.4, .4]]; for (let i = 0; i < 14; i++) { const s = (24 + rnd() * 60) * u; out.push(unitPoly(star, i % 3 ? '#ffffff' : 'ci:accent', rnd() * (W - s), rnd() * (Hh - s), s, s, { name: 'Funkeln', op: .9 })); } }
+  if (kind === 'blasen') { for (let i = 0; i < 22; i++) { const s = (16 + rnd() * 70) * u; out.push(mk('ellipse', { x: rnd() * (W - s), y: Hh * .2 + rnd() * Hh * .8 - s, w: s, h: s, fill: '#ffffff', op: .18, stroke: '#ffffff', sw: Math.max(2, 3 * u), name: 'Blase' })); } }
+  if (kind === 'raster') { const g = 34 * u, d = 9 * u, subs = []; for (let y = 0; y < Hh * .4; y += g) for (let x = 0; x < W * .4; x += g) { const k = 1 - (x / (W * .4) + y / (Hh * .4)) / 2; if (k <= .05) continue; const dd = d * k * 1.6; subs.push(offSubs(ellN(dd, dd), x - dd / 2, y - dd / 2)); } out.push(multiPath(subs, 'ci:accent', { name: 'Punktraster', op: .85 })); }
+  if (kind === 'kreise') { const subs = []; for (let i = 1; i <= 6; i++) { const r = i * 60 * u; subs.push(offSubs(ellN(r * 2, r * 2), -r, -r)); } out.push(multiPath(subs, null, { stroke: 'ci:secondary', sw: 5 * u, rule: 'nonzero', name: 'Kreiswellen', op: .7 })); }
+  if (kind === 'tau') { const L = W * .8, h = 26 * u, s = 26 * u, a = [], b = []; for (let x = 0, i = 0; x < L; x += s, i++) (i % 2 ? a : b).push([{ c: true, n: [corner(x, h), corner(x + s * .55, 0), corner(x + s * 1.55, 0), corner(x + s, h)] }]); out.push(multiPath(b, '#C9A15F', { name: 'Tau hell' }), multiPath(a, '#8F6A33', { name: 'Tau dunkel' })); }
+  if (kind === 'wellen3') { for (let k = 0; k < 3; k++) { const L = W * .7, A = 14 * u, n = 90, y = k * 34 * u; out.push(mk('path', { x: 0, y, w: L, h: A * 2, bw: L, bh: A * 2, fill: null, stroke: k === 1 ? 'ci:accent' : 'ci:secondary', sw: 6 * u, subs: [{ c: false, n: Array.from({ length: n + 1 }, (_, i) => corner(i / n * L, A + Math.sin(i / n * Math.PI * 6 + k) * A)) }], name: 'Wellenlinie' })); } }
+  if (kind === 'punkte') { const subs = [], d = 14 * u, L = W * .7; for (let x = 0; x < L; x += d * 2.2) subs.push(offSubs(ellN(d, d), x, 0)); out.push(multiPath(subs, 'ci:accent', { name: 'Punktlinie' })); }
+  if (kind === 'ecken') { const m = Math.min(W, Hh) * .05, k = Math.min(W, Hh) * .14, sw = 10 * u; [[m, m, 1, 1], [W - m, m, -1, 1], [W - m, Hh - m, -1, -1], [m, Hh - m, 1, -1]].forEach(([x, y, sx, sy]) => { const pts = [[x, y + sy * k], [x, y], [x + sx * k, y]], xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), y0 = Math.min(...ys); out.push(mk('path', { x: x0, y: y0, w: k, h: k, bw: k, bh: k, fill: null, stroke: 'ci:accent', sw, cap: 'round', subs: [{ c: false, n: pts.map(([a, b]) => corner(a - x0, b - y0)) }], name: 'Eckklammer' })); }); }
+  if (kind === 'polaroid') { const w = 520 * u, h = 620 * u; out.push(mk('rect', { x: 0, y: 0, w, h, fill: '#ffffff', rot: -4, name: 'Polaroid', sh: { x: 0, y: 12 * u, b: 30 * u, c: '#000000', a: .25 } }), mk('image', { x: 30 * u, y: 30 * u, w: w - 60 * u, h: w - 60 * u, rot: -4, name: 'Polaroid-Foto' }), TX({ text: 'Unser Moment', font: 'Permanent Marker', size: 44 * u, color: '#222222', x: 30 * u, y: w + 10 * u, w: w - 60 * u, rot: -4, name: 'Beschriftung' })); }
+  if (kind === 'film') { const fw = W * .86, ph = fw / 3.3, h = ph + 70 * u, subs = []; out.push(mk('rect', { x: 0, y: 0, w: fw, h, fill: '#141414', name: 'Filmstreifen' })); for (let x = 14 * u; x < fw - 20 * u; x += 34 * u) { subs.push([{ c: true, n: rectN(18 * u, 14 * u, 3 * u)[0].n.map(n => n.map((v, i) => v + (i % 2 ? 10 * u : x))) }], [{ c: true, n: rectN(18 * u, 14 * u, 3 * u)[0].n.map(n => n.map((v, i) => v + (i % 2 ? h - 24 * u : x))) }]); } out.push(multiPath(subs, '#ffffff', { name: 'Perforation', op: .9 })); for (let i = 0; i < 3; i++) out.push(mk('image', { x: 20 * u + i * (fw - 40 * u) / 3 + 6 * u, y: 35 * u, w: (fw - 40 * u) / 3 - 12 * u, h: ph, name: 'Filmbild ' + (i + 1) })); }
+  return out;
+}
+/* Mehr Seesport- & Alltags-Icons (24er Raster) */
+Object.assign(ICONS, {
+  kutter: ['Kutter mit Riemen', '<path d="M2 14h20l-3 5H5z"/><path d="M4 13l-2-6M8 13L7 6M12 13V6M16 13l1-7M20 13l2-6" fill="none" stroke="#000" stroke-width="1.6" stroke-linecap="round"/>'],
+  riemen: ['Gekreuzte Riemen', '<path d="M4 3l13 13" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/><path d="M20 3L7 16" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/><path d="M15 15l5 5-2 2-5-5zM9 15l-5 5 2 2 5-5z"/>'],
+  knoten: ['Knoten', '<path d="M3 17c4 0 5-10 9-10s4 6 1 7-5-5-1-7 9 4 9 10" fill="none" stroke="#000" stroke-width="2.2" stroke-linecap="round"/>'],
+  pokal: ['Pokal', '<path d="M7 3h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4" fill="none" stroke="#000" stroke-width="1.6"/><path d="M11 13h2v4h-2zM8 18h8v3H8z"/>'],
+  medaille: ['Medaille', '<path d="M7 2h4l2 6H9zM13 2h4l-2 6h-2z"/><circle cx="12" cy="15" r="6"/>'],
+  stern: ['Stern', '<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7-6.3-3.6-6.3 3.6 1.5-7L2 9.3l7-.8z"/>'],
+  sonne: ['Sonne', '<circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>'],
+  wind: ['Wind', '<path d="M2 9h12a3 3 0 1 0-3-3M2 14h17a3 3 0 1 1-3 3M2 19h8" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>'],
+  wolke: ['Wolke', '<path d="M6 19a4 4 0 0 1-.5-8A6 6 0 0 1 17 9a5 5 0 0 1 1 10z"/>'],
+  kalender: ['Kalender', '<path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3H3z"/><path d="M3 10h18v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="#000" stroke-width="1.8"/><path d="M7 2v4M17 2v4" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>'],
+  uhr: ['Uhr', '<circle cx="12" cy="12" r="9.5" fill="none" stroke="#000" stroke-width="2"/><path d="M12 6v6l4 2" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>'],
+  ort: ['Ort-Pin', '<path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.6" fill="#fff"/>'],
+  megafon: ['Megafon', '<path d="M3 10h4l10-5v14L7 14H3z"/><path d="M7 14l2 6h3l-2-6M20 9v6" fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round"/>'],
+  daumen: ['Daumen hoch', '<path d="M2 10h4v11H2zM8 10l4-8c2 0 3 1.5 2.5 3.5L14 9h6a2 2 0 0 1 2 2.3l-1.4 7.4A3 3 0 0 1 17.7 21H8z"/>'],
+  haken: ['Haken', '<circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'],
+  fernglas: ['Fernglas', '<circle cx="6.5" cy="15.5" r="4.5"/><circle cx="17.5" cy="15.5" r="4.5"/><path d="M4 11l2-7h3l1 7M20 11l-2-7h-3l-1 7M10 13h4" fill="none" stroke="#000" stroke-width="1.8"/>'],
+  krone: ['Krone', '<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>'],
+  kamera: ['Kamera', '<path d="M3 8a2 2 0 0 1 2-2h3l2-2h4l2 2h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.6" fill="#fff"/>'],
+  team: ['Team', '<circle cx="12" cy="7" r="3.2"/><circle cx="5" cy="9" r="2.4"/><circle cx="19" cy="9" r="2.4"/><path d="M6 21v-3a6 6 0 0 1 12 0v3zM1 20v-2a4 4 0 0 1 5-3.9M23 20v-2a4 4 0 0 0-5-3.9"/>'],
+  herz2: ['Herz', '<path d="M12 21C5 16 2 12.5 2 8.5 2 5.5 4.5 3 7.5 3 9.5 3 11 4 12 5.5 13 4 14.5 3 16.5 3 19.5 3 22 5.5 22 8.5c0 4-3 7.5-10 12.5z"/>'],
+  schwimmer: ['Schwimmen', '<circle cx="17" cy="6" r="2.4"/><path d="M3 13l6-4 4 3 3-2" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/><path d="M2 18c2-1.5 4-1.5 6 0s4 1.5 6 0 4-1.5 6 0" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round"/>'],
+  laeufer: ['Laufen', '<circle cx="15" cy="4" r="2.3"/><path d="M8 21l3-6 3 2v4M6 11l4-3 4 1 2 4 3 1M11 15l1-5" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>']
+});
+{ const mg = ADD.find(a => a[0].startsWith('Maritim')); if (mg) { const have = new Set(mg[1].map(t => t[0])); mg[0] = 'Seesport & Icons (Vektor)'; Object.entries(ICONS).forEach(([k, v]) => { if (!have.has('ic:' + k)) mg[1].push(['ic:' + k, v[0], `<g transform="translate(5 1) scale(1)">${v[1].replace(/#000/g, 'currentColor').replace(/<path(?![^>]*fill=)/g, '<path fill="currentColor"').replace(/<circle(?![^>]*fill=)/g, '<circle fill="currentColor"')}</g>`]); }); } }
+const XADD = [
+  ['Sticker', [['st:neu', 'NEU!-Burst'], ['st:std', 'Save-the-Date-Stempel'], ['st:banderole', 'Banderole'], ['st:pill', 'Aufruf-Knopf'], ['st:tape', 'Klebeband'], ['st:bubble', 'Sprechblase'], ['st:medal', 'Medaille 1. Platz'], ['st:swipe', 'Wischen-Pfeil'], ['st:frage', 'Frage-Sticker']]],
+  ['Rahmen & Trenner', [['dk:polaroid', 'Polaroid'], ['dk:film', 'Filmstreifen'], ['dk:ecken', 'Eckklammern'], ['dk:tau', 'Tau-Linie'], ['dk:wellen3', 'Wellenlinien'], ['dk:punkte', 'Punktlinie']]],
+  ['Deko', [['dk:konfetti', 'Konfetti'], ['dk:funkeln', 'Funkeln'], ['dk:blasen', 'Wasserblasen'], ['dk:raster', 'Punktraster'], ['dk:kreise', 'Kreiswellen']]]
+];
+function xIcon(k) { /* kleine Vorschau aus den echten Elementen */
+  try {
+    const u = 1, list = k.startsWith('st:') ? stickerEls(k.slice(3), u) : decoEls(k.slice(3), 1080, 1080, 1.6);
+    if (!list.length) return ''; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; list.forEach(e => { x0 = Math.min(x0, e.x); y0 = Math.min(y0, e.y); x1 = Math.max(x1, e.x + e.w); y1 = Math.max(y1, e.y + e.h); });
+    const pad = (x1 - x0) * .06; return `<svg viewBox="${x0 - pad} ${y0 - pad} ${x1 - x0 + pad * 2} ${y1 - y0 + pad * 2}">${list.map(e => elSvg(e, 'thumb')).join('')}</svg>`;
+  } catch (e) { console.warn('Vorschau', k, e); return ''; }
+}
+const XICON_CACHE = {};
+function addExtra() {
+  const g = (title, list) => `<h3>${title}</h3><div class="tools">${list.map(([k, n]) => `<button class="tool" data-xadd="${k}" title="${esc(n)}">${XICON_CACHE[k + S.inst] ||= xIcon(k)}${esc(n)}</button>`).join('')}</div>`;
+  return XADD.map(([t, l]) => g(t, l)).join('') + `<h3>Signalflaggen</h3><p class="hint">Schreibt ein Wort im internationalen Flaggenalphabet – als Wimpelkette.</p><div class="row"><input type="text" id="flagWord" value="AHOI" maxlength="18" style="flex:1"><button class="btn sm pri" id="flagGo">Einfügen</button></div>`;
+}
+side.addEventListener('click', e => {
+  const b = e.target.closest('[data-xadd],#flagGo'); if (!b || S.tab !== 'add') return; const W = S.doc.w, Hh = S.doc.h, u = Math.min(W, Hh) / 1080;
+  if (b.id === 'flagGo') { const w = $('#flagWord').value || 'AHOI'; return placeGroup(flagLine(w, W), 'Signalflaggen „' + w.toUpperCase() + '“', { x: W * .05, y: Hh * .08 }); }
+  const k = b.dataset.xadd, [t, n] = k.split(':');
+  if (t === 'st') placeGroup(stickerEls(n, u), b.textContent.trim());
+  if (t === 'dk') { const list = decoEls(n, W, Hh, u); placeGroup(list, b.textContent.trim(), ['konfetti', 'funkeln', 'blasen', 'ecken'].includes(n) ? false : undefined); }
+});
+side.addEventListener('keydown', e => { if (e.target.id === 'flagWord' && e.key === 'Enter') $('#flagGo').click(); });
+
+/* --- Suche in Elementen und Vorlagen (filtert ohne Neuaufbau) --- */
+side.addEventListener('input', e => {
+  if (e.target.id === 'addQ') { const q = e.target.value.trim().toLowerCase(); side.querySelectorAll('.tools').forEach(g => { let any = 0; g.querySelectorAll('.tool').forEach(b => { const on = !q || b.textContent.toLowerCase().includes(q); b.style.display = on ? '' : 'none'; any += on; }); g.style.display = any ? '' : 'none'; const h = g.previousElementSibling; if (h && h.tagName === 'H3') h.style.display = any ? '' : 'none'; }); }
+  if (e.target.id === 'tplQ') { const q = e.target.value.trim().toLowerCase(); S.tplQ = q; side.querySelectorAll('.tpl').forEach(t => t.style.display = !q || t.textContent.toLowerCase().includes(q) ? '' : 'none'); }
+});
+
+/* ===== Neue Vorlagen ===== */
+var XTPL = {};
+const NEWT = [
+  ['steckbrief', 'Steckbrief: Wir stellen vor', 'social', [1080, 1350]],
+  ['zahlen', 'Saison in Zahlen', 'social', [1080, 1350]],
+  ['willkommen', 'Willkommen an Bord', 'social', [1080, 1350]],
+  ['trainingszeiten', 'Trainingszeiten', 'social', [1080, 1350]],
+  ['tipp_knoten', 'Tipp der Woche (Schritte)', 'social', [1080, 1350]],
+  ['countdown', 'Countdown: Noch X Tage', 'social', [1080, 1350]],
+  ['gesucht', 'Helfer gesucht', 'social', [1080, 1350]],
+  ['gruss', 'Feiertagsgruß', 'social', [1080, 1350]],
+  ['collage4', 'Rückblick-Collage (4 Fotos)', 'social', [1080, 1350]],
+  ['ergebnis_tabelle', 'Ergebnisliste mit Medaillen', 'social', [1080, 1350]],
+  ['glueckwunsch', 'Herzlichen Glückwunsch', 'social', [1080, 1350]],
+  ['zitat_foto', 'Zitat auf Foto', 'social', [1080, 1080]],
+  ['flaggen_gruss', 'Signalflaggen-Gruß', 'social', [1080, 1080]],
+  ['frage_story', 'Story: Frage an euch', 'social', [1080, 1920]],
+  ['reel_cover', 'Reel-Cover', 'social', [1080, 1920]],
+  ['event_poster', 'Veranstaltungs-Plakat', 'druck', [1080, 1350]],
+  ['yt_nummer', 'YouTube: Folge mit Nummer', 'video', [1280, 720]]
+];
+STYLE_TPLS.push(...NEWT); TPLS.splice(STYLE_TPLS.length - NEWT.length, 0, ...NEWT.map(t => [t[0], t[1], t[2], t[3]]));
+const lines = (txt, n) => String(txt).split('\n').map(s => s.trim()).filter(Boolean).slice(0, n);
+const cells = r => r.includes('|') ? r.split('|').map(x => x.trim()) : [r.trim()];
+const photo = (o) => mk('image', Object.assign({ img: S.slots[o.slot || 'photo'] || null, slot: 'photo', name: 'Foto' }, o));
+const gradBottom = (y, h, a = .85) => Object.assign(mk('rect', { x: 0, y, w: 1080, h, fill: '#000000', grad: { type: 'linear', angle: 90, c1: '#000000', a1: 0, c2: '#000000', a2: a }, name: 'Verlauf' }), { band: 'bottom' });
+const checkEl = (x, y, s, c) => { const g = uid(); return [mk('ellipse', { x, y, w: s, h: s, fill: c, gid: g, name: 'Haken-Kreis' }), mk('path', { x: x + s * .24, y: y + s * .3, w: s * .52, h: s * .4, bw: 10, bh: 8, fill: null, stroke: '#ffffff', sw: s * .12, cap: 'round', subs: [{ c: false, n: [corner(0, 4), corner(3.5, 7.5), corner(10, 0)] }], gid: g, name: 'Haken' })]; };
+Object.assign(XTPL, {
+  steckbrief: ({ T, out, sky, AC, M }) => {
+    out.push(sky(.42), ...tiltLabel(sv('label', 'Wir stellen vor'), 60, 70, 440, 86, { size: 50, font: 'Anton', weight: 400, upper: true, slot: 'label' }), ...ringPhoto(540, 470, 560, AC, 'photo'));
+    out.push(T({ fitOne: true, text: sv('name', 'Lena Muster'), font: M, size: 96, upper: true, align: 'center', x: 60, y: 770, w: 960, slot: 'name', name: 'Name' }), T({ text: sv('role', 'Steuerfrau im Kutter-Team'), font: 'Montserrat', size: 38, weight: 700, color: 'ci:primary', align: 'center', x: 60, y: 885, w: 960, slot: 'role', name: 'Rolle' }));
+    lines(sv('points', 'Im Verein seit | 2016\nLieblingsdisziplin | Kuttersegeln\nMein Tipp | Immer Sonnencreme!'), 3).forEach((r, i) => { const [a, b] = cells(r), y = 975 + i * 100, g = uid(); out.push(mk('rect', { x: 90, y, w: 900, h: 82, r: 41, fill: '#ffffff', op: .94, gid: g, name: 'Zeile', sh: { x: 0, y: 4, b: 14, c: '#000000', a: .1 } }), T({ text: a, font: 'Montserrat', weight: 800, size: 30, align: 'left', color: 'ci:primary', x: 130, y: y + 22, w: 380, gid: g, name: 'Frage' }), T({ text: b || '', font: 'Montserrat', weight: 600, size: 32, align: 'right', x: 500, y: y + 21, w: 450, gid: g, name: 'Antwort' })); });
+    out.push(logoEl('ci:logo', 0, 1285, 50, 260)); const lg = out[out.length - 1]; lg.x = (1080 - lg.w) / 2;
+  },
+  zahlen: ({ T, out }) => {
+    out.push(texEl('spritzer', { color: 'ci:accent', seed: 5, x: 760, y: -40, w: 380, h: 380, name: 'Farbspritzer' }), T({ text: sv('headline', 'Unsere Saison in Zahlen'), font: 'Permanent Marker', size: 100, upper: true, color: '#ffffff', align: 'left', lh: 1.02, x: 70, y: 80, w: 760, slot: 'headline', name: 'Überschrift' }));
+    lines(sv('points', '120 | Trainings\n14 | Regatten\n38 | Jugendliche\n1 | neuer Kutter'), 4).forEach((r, i) => { const [a, b] = cells(r), x = 70 + (i % 2) * 480, y = 420 + Math.floor(i / 2) * 400, g = uid(); out.push(mk('rect', { x, y, w: 460, h: 370, r: 36, fill: '#ffffff', op: .1, gid: g, name: 'Kachel' }), T({ fitOne: true, text: a, font: 'Anton', size: 170, color: 'ci:accent', align: 'left', lh: 1, x: x + 40, y: y + 50, w: 380, gid: g, name: 'Zahl' }), T({ text: b || '', font: 'Montserrat', size: 40, weight: 700, color: '#ffffff', align: 'left', x: x + 42, y: y + 250, w: 380, gid: g, name: 'Bedeutung' })); });
+    out.push(logoEl('ci:logoLight', 70, 1240, 70, 300)); return { bg: 'ci:primary' };
+  },
+  willkommen: ({ T, out, sky, AC }) => {
+    out.push(sky(.5), T({ fitOne: true, text: sv('headline', 'Willkommen an Bord!'), font: 'Permanent Marker', size: 120, upper: true, color: AC, x: 40, y: 80, w: 1000, slot: 'headline', name: 'Überschrift', rot: -2, sh: { x: 0, y: 6, b: 12, c: '#000000', a: .22 } }), T({ text: sv('sub', 'Wir freuen uns über unsere neuen Mitglieder'), font: 'Permanent Marker', size: 46, upper: true, x: 80, y: 260, w: 920, slot: 'sub', name: 'Unterzeile' }));
+    out.push(...ringPhoto(270, 640, 420, AC, 'photo'), ...ringPhoto(810, 640, 420, '#4CAF50', 'photo2'), ...ringPhoto(540, 870, 420, 'ci:secondary', 'photo3'));
+    out.push(Object.assign(mk('wave', { x: 0, y: 1130, w: 1080, h: 220, fill: 'ci:primary', amp: .25, n: 2, name: 'Welle' }), { band: 'bottom' }), logoEl('ci:logoLight', 70, 1250, 64, 300), T({ text: sv('cta', 'Schön, dass ihr da seid!'), font: 'Permanent Marker', size: 40, color: '#ffffff', align: 'right', x: 480, y: 1262, w: 530, slot: 'cta', name: 'Aufruf' }));
+  },
+  trainingszeiten: ({ T, out, AC, url }) => {
+    out.push(Object.assign(mk('rect', { x: 0, y: 0, w: 1080, h: 330, fill: 'ci:primary', name: 'Kopfband' }), { band: 'top' }), texEl('nebel', { color: 'ci:secondary', seed: 4, x: 600, y: -60, w: 600, h: 420, name: 'Aquarell-Fleck' }), T({ text: sv('headline', 'Trainingszeiten'), font: 'Permanent Marker', size: 110, upper: true, color: '#ffffff', align: 'left', x: 70, y: 80, w: 940, slot: 'headline', name: 'Überschrift' }), T({ text: sv('sub', 'Saison 2027 · Probetraining jederzeit'), font: 'Montserrat', size: 36, weight: 700, color: AC, align: 'left', x: 72, y: 225, w: 940, slot: 'sub', name: 'Unterzeile' }));
+    lines(sv('points', 'Mo | 17–19 Uhr | Kutterrudern\nMi | 16–18 Uhr | Jugend\nDo | 18–20 Uhr | Segeln\nSa | 10–13 Uhr | Für alle'), 6).forEach((r, i) => { const [a, b, c] = cells(r), y = 400 + i * 130, g = uid(); out.push(mk('rect', { x: 60, y, w: 960, h: 110, r: 26, fill: '#ffffff', gid: g, name: 'Zeile', sh: { x: 0, y: 5, b: 16, c: '#000000', a: .1 } }), mk('rect', { x: 60, y, w: 150, h: 110, r: 26, fill: AC, gid: g, name: 'Tag-Feld' }), T({ text: a, font: 'Anton', size: 52, color: '#ffffff', align: 'center', x: 60, y: y + 22, w: 150, gid: g, name: 'Tag' }), T({ text: b || '', font: 'Anton', size: 46, align: 'left', color: 'ci:primary', x: 240, y: y + 27, w: 330, gid: g, name: 'Uhrzeit' }), T({ text: c || '', font: 'Montserrat', size: 34, weight: 700, align: 'right', x: 560, y: y + 34, w: 430, gid: g, name: 'Gruppe' })); });
+    out.push(...qrSet(url, 860, 1150, 160, { bracket: AC }), logoEl('ci:logo', 60, 1215, 80, 320)); return { bg: 'ci:light' };
+  },
+  tipp_knoten: ({ T, out, sky, AC, M }) => {
+    out.push(sky(.32), ...tiltLabel(sv('label', 'Tipp der Woche'), 60, 60, 430, 84, { size: 48, font: 'Anton', weight: 400, upper: true, slot: 'label' }), T({ fitOne: true, text: sv('headline', 'Der Palstek'), font: M, size: 130, upper: true, align: 'left', x: 60, y: 180, w: 960, slot: 'headline', name: 'Überschrift', color: 'ci:primary' }));
+    out.push(photo({ x: 50, y: 400, w: 560, h: 620, mask: 'brush', name: 'Foto' }));
+    lines(sv('points', 'Auge legen\nDas Ende von unten durchs Auge\nUm die stehende Part herum\nZurück durchs Auge, festziehen'), 4).forEach((r, i) => { const y = 430 + i * 150, g = uid(); out.push(mk('ellipse', { x: 650, y, w: 84, h: 84, fill: AC, gid: g, name: 'Schritt-Kreis' }), T({ text: String(i + 1), font: 'Anton', size: 54, color: '#ffffff', align: 'center', x: 650, y: y + 8, w: 84, gid: g, name: 'Nummer' }), T({ text: r, font: 'Montserrat', size: 31, weight: 700, align: 'left', lh: 1.15, x: 752, y: y + 6, w: 290, gid: g, name: 'Schritt' })); });
+    out.push(T({ text: sv('cta', 'Probier’s aus und zeig uns dein Ergebnis!'), font: M, size: 42, upper: true, x: 60, y: 1110, w: 960, slot: 'cta', name: 'Aufruf' }), slashEl(60, 1255, 120, 30, '#F26A2E'), logoEl('ci:logo', 0, 1240, 64, 300)); const lg = out[out.length - 1]; lg.x = 1080 - 60 - lg.w;
+  },
+  countdown: ({ T, out, AC }) => {
+    out.push(texEl('spritzer', { color: 'ci:accent', seed: 9, x: -80, y: 980, w: 420, h: 420, name: 'Farbspritzer' }), texEl('ring', { x: 190, y: 290, w: 700, h: 700, color: AC, seed: 21, name: 'Pinselring' }));
+    out.push(T({ text: sv('label', 'Noch'), font: 'Permanent Marker', size: 80, upper: true, color: '#ffffff', align: 'center', x: 60, y: 120, w: 960, slot: 'label', name: 'Noch' }), T({ fitOne: true, text: sv('number', '7'), font: 'Anton', size: 400, color: '#ffffff', align: 'center', lh: 1, x: 240, y: 400, w: 600, slot: 'number', name: 'Zahl' }), T({ text: 'TAGE BIS', font: 'Montserrat', size: 44, weight: 800, color: AC, align: 'center', x: 60, y: 1020, w: 960, name: 'Tage bis' }), T({ text: sv('headline', 'zum Saisonstart'), font: 'Permanent Marker', size: 76, upper: true, color: '#ffffff', align: 'center', x: 60, y: 1085, w: 960, slot: 'headline', name: 'Anlass' }), logoEl('ci:logoLight', 0, 1250, 60, 280)); const lg = out[out.length - 1]; lg.x = (1080 - lg.w) / 2; return { bg: 'ci:primary' };
+  },
+  gesucht: ({ T, out, sky, AC, M, url }) => {
+    out.push(sky(.45), T({ fitOne: true, text: sv('headline', 'Helfer gesucht!'), font: M, size: 130, upper: true, color: AC, x: 40, y: 80, w: 1000, rot: -3, slot: 'headline', name: 'Überschrift', sh: { x: 0, y: 6, b: 12, c: '#000000', a: .22 } }), T({ text: sv('sub', 'Für unser Sommerfest suchen wir Unterstützung'), font: M, size: 44, upper: true, x: 80, y: 260, w: 920, slot: 'sub', name: 'Unterzeile' }));
+    lines(sv('points', 'Grillmeister:in\nAuf- und Abbau\nKuchenbuffet\nKinderprogramm'), 5).forEach((r, i) => { const y = 470 + i * 112; out.push(...checkEl(120, y, 76, AC), T({ text: r, font: 'Archivo Black', size: 46, upper: true, align: 'left', x: 230, y: y + 12, w: 760, name: 'Aufgabe' })); });
+    const g = uid(); out.push(mk('rect', { x: 120, y: 1060, w: 620, h: 110, r: 55, fill: 'ci:primary', gid: g, name: 'Knopf', sh: { x: 0, y: 8, b: 20, c: '#000000', a: .25 } }), T({ text: sv('cta', 'Melde dich bei uns!'), font: 'Montserrat', size: 44, weight: 800, color: '#ffffff', x: 120, y: 1088, w: 620, gid: g, slot: 'cta', name: 'Knopf-Text' }), ...qrSet(url, 800, 1020, 180, { bracket: AC }), logoEl('ci:logo', 120, 1230, 70, 320));
+  },
+  gruss: ({ T, out }) => {
+    const rnd = prng(77), star = [[.5, 0], [.6, .4], [1, .5], [.6, .6], [.5, 1], [.4, .6], [0, .5], [.4, .4]];
+    out.push(texEl('nebel', { color: 'ci:secondary', seed: 31, x: -200, y: 700, w: 900, h: 760, name: 'Aquarell-Fleck', op: .55 }), texEl('nebel', { color: 'ci:accent', seed: 32, x: 560, y: -160, w: 700, h: 560, name: 'Aquarell-Fleck', op: .35 }));
+    for (let i = 0; i < 16; i++) { const s = 20 + rnd() * 50; out.push(unitPoly(star, i % 4 ? '#ffffff' : 'ci:accent', rnd() * 1020, rnd() * 700, s, s, { name: 'Funkeln', op: .85 })); }
+    out.push(T({ text: sv('headline', 'Frohe Weihnachten'), font: 'Permanent Marker', size: 124, upper: true, color: '#ffffff', align: 'center', lh: 1, x: 60, y: 430, w: 960, slot: 'headline', name: 'Gruß', sh: { x: 0, y: 6, b: 16, c: '#000000', a: .3 } }), T({ text: sv('sub', 'und eine tolle Saison 2027 – wir sehen uns am Wasser!'), font: 'Montserrat', size: 42, weight: 700, color: '#ffffff', align: 'center', x: 120, y: 800, w: 840, slot: 'sub', name: 'Unterzeile' }), logoEl('ci:logoLight', 0, 1180, 90, 340)); const lg = out[out.length - 1]; lg.x = (1080 - lg.w) / 2; return { bg: 'ci:primary' };
+  },
+  collage4: ({ T, out, AC }) => {
+    out.push(...tiltLabel(sv('label', 'Rückblick'), 60, 60, 340, 84, { size: 50, font: 'Anton', weight: 400, upper: true, slot: 'label' }), T({ fitOne: true, text: sv('headline', 'Ein Wochenende am See'), font: 'Permanent Marker', size: 84, upper: true, align: 'left', color: 'ci:primary', x: 430, y: 66, w: 600, slot: 'headline', name: 'Überschrift' }));
+    [[50, 220, -2.5, 'photo'], [560, 200, 2, 'photo2'], [50, 720, 2, 'photo3'], [560, 700, -2, 'photo4']].forEach(([x, y, rot, sl], i) => out.push(mk('rect', { x, y, w: 470, h: 470, fill: '#ffffff', rot, name: 'Rahmen', sh: { x: 0, y: 10, b: 24, c: '#000000', a: .2 } }), photo({ slot: sl, x: x + 16, y: y + 16, w: 438, h: 438, rot, name: 'Foto ' + (i + 1) })));
+    out.push(texEl('spritzer', { color: 'ci:accent', seed: 3, x: 420, y: 560, w: 240, h: 240, name: 'Farbspritzer' }), logoEl('ci:logo', 60, 1250, 60, 280), slashEl(900, 1262, 120, 30, AC)); return { bg: 'ci:light' };
+  },
+  ergebnis_tabelle: ({ T, out, sky, AC, M }) => {
+    out.push(sky(.38), T({ fitOne: true, text: sv('headline', 'Ergebnisse'), font: M, size: 130, upper: true, color: AC, x: 40, y: 70, w: 1000, slot: 'headline', name: 'Überschrift', sh: { x: 0, y: 6, b: 12, c: '#000000', a: .22 } }), T({ text: sv('sub', 'Landesmeisterschaft Kutterrudern 2027'), font: M, size: 44, upper: true, x: 60, y: 235, w: 960, slot: 'sub', name: 'Unterzeile' }));
+    const MED = ['#E2AE24', '#B9C0C8', '#C98A4B'];
+    lines(sv('points', '1 | LSC Leipzig I | 4:12,3\n2 | SV Dresden | 4:15,8\n3 | LSC Leipzig II | 4:20,1\n4 | SC Chemnitz | 4:24,9\n5 | Wassersport Riesa | 4:31,0'), 6).forEach((r, i) => { const [a, b, c] = cells(r), y = 380 + i * 128, g = uid(); out.push(mk('rect', { x: 60, y, w: 960, h: 108, r: 54, fill: '#ffffff', op: .95, gid: g, name: 'Zeile', sh: { x: 0, y: 5, b: 16, c: '#000000', a: .12 } }), mk('ellipse', { x: 74, y: y + 12, w: 84, h: 84, fill: MED[i] || 'ci:primary', gid: g, name: 'Platz-Kreis' }), T({ text: a, font: 'Anton', size: 50, color: '#ffffff', align: 'center', x: 74, y: y + 22, w: 84, gid: g, name: 'Platz' }), T({ text: b || '', font: 'Archivo Black', size: 38, upper: true, align: 'left', x: 190, y: y + 33, w: 560, gid: g, name: 'Team' }), T({ text: c || '', font: 'Anton', size: 44, align: 'right', color: 'ci:primary', x: 740, y: y + 28, w: 250, gid: g, name: 'Zeit' })); });
+    out.push(logoEl('ci:logo', 60, 1240, 70, 300), slashEl(900, 1258, 120, 30, '#F26A2E'));
+  },
+  glueckwunsch: ({ T, out, AC }) => {
+    const rnd = prng(12), pal = PAL(); for (let i = 0; i < 46; i++) { const x = rnd() * 1060, y = rnd() * 1330, s = 12 + rnd() * 18; out.push(rnd() < .6 ? mk('rect', { x, y, w: s * .5, h: s * 1.3, r: 2, fill: pal[i % pal.length], rot: r1(rnd() * 180), name: 'Konfetti' }) : mk('ellipse', { x, y, w: s * .7, h: s * .7, fill: pal[i % pal.length], name: 'Konfetti' })); }
+    out.push(...ringPhoto(540, 520, 640, AC, 'photo'), ...stickerEls('medal', .9).map(e => { e.x += 760; e.y += 190; return e; }));
+    out.push(T({ text: sv('headline', 'Herzlichen Glückwunsch!'), font: 'Permanent Marker', size: 96, upper: true, color: '#ffffff', lh: 1.02, x: 60, y: 880, w: 960, slot: 'headline', name: 'Überschrift', sh: { x: 0, y: 5, b: 12, c: '#000000', a: .3 } }), T({ text: sv('sub', 'zum Landesmeistertitel im Kutterrudern'), font: 'Montserrat', size: 42, weight: 700, color: AC, x: 60, y: 1110, w: 960, slot: 'sub', name: 'Unterzeile' }), logoEl('ci:logoLight', 0, 1230, 70, 300)); const lg = out[out.length - 1]; lg.x = (1080 - lg.w) / 2; return { bg: 'ci:primary' };
+  },
+  zitat_foto: ({ T, out, AC }) => {
+    out.push(Object.assign(photo({ x: 0, y: 0, w: 1080, h: 1080, fx: { b: 85 } }), { full: true }), Object.assign(mk('rect', { x: 0, y: 0, w: 1080, h: 1080, fill: '#000000', op: .45, name: 'Abdunkeln' }), { full: true }));
+    out.push(T({ text: '„', font: 'Permanent Marker', size: 380, color: AC, lh: .8, align: 'left', x: 60, y: 40, w: 300, name: 'Anführungszeichen' }), T({ text: sv('quote', 'Wer einmal im Kutter saß, will nicht mehr an Land.'), font: 'Permanent Marker', size: 76, upper: true, color: '#ffffff', lh: 1.1, x: 90, y: 330, w: 900, slot: 'quote', name: 'Zitat' }), T({ text: sv('author', 'Lena, 14, Steuerfrau'), font: 'Montserrat', size: 38, weight: 800, color: AC, x: 90, y: 800, w: 900, slot: 'author', name: 'Autor' }), logoEl('ci:logoLight', 0, 950, 64, 280)); const lg = out[out.length - 1]; lg.x = (1080 - lg.w) / 2; return { bg: '#111111' };
+  },
+  flaggen_gruss: ({ T, out, AC }) => {
+    out.push(texEl('aquarell', { color: 'ci:secondary', top: .55, seed: 8, x: 0, y: 0, w: 1080, h: 1080, name: 'Aquarell-Himmel' }));
+    const word = String(sv('brand1', 'AHOI')).slice(0, 10); const fl = flagLine(word, 1080); const xs = fl.map(e => e.x), x0 = Math.min(...xs), x1 = Math.max(...fl.map(e => e.x + e.w)); fl.forEach(e => { e.x += (1080 - (x1 - x0)) / 2 - x0; e.y += 160; }); out.push(...fl);
+    out.push(T({ text: sv('headline', word.toUpperCase()), font: 'Permanent Marker', size: 160, upper: true, color: AC, x: 40, y: 520, w: 1000, slot: 'headline', name: 'Wort', sh: { x: 0, y: 6, b: 12, c: '#000000', a: .22 } }), T({ text: sv('sub', 'in Signalflaggen – kannst du es lesen?'), font: 'Permanent Marker', size: 44, upper: true, x: 80, y: 730, w: 920, slot: 'sub', name: 'Unterzeile' }), logoEl('ci:logo', 0, 930, 80, 320)); const lg = out[out.length - 1]; lg.x = (1080 - lg.w) / 2;
+  },
+  frage_story: ({ T, out, sky, AC, M }) => {
+    out.push(sky(.55, { h: 1920 }), T({ text: sv('label', 'Frage an euch'), font: M, size: 110, upper: true, color: AC, x: 60, y: 260, w: 960, rot: -3, slot: 'label', name: 'Überschrift', sh: { x: 0, y: 6, b: 12, c: '#000000', a: .22 } }));
+    const g = uid(); out.push(mk('rect', { x: 90, y: 560, w: 900, h: 640, r: 60, fill: '#ffffff', gid: g, name: 'Karte', sh: { x: 0, y: 14, b: 40, c: '#000000', a: .18 } }), T({ text: sv('quote', 'Was war euer schönster Moment am See?'), font: 'Archivo Black', size: 70, upper: true, lh: 1.12, x: 150, y: 680, w: 780, gid: g, slot: 'quote', name: 'Frage' }));
+    out.push(T({ text: 'Antwort in die Box', font: M, size: 54, upper: true, x: 60, y: 1300, w: 700, name: 'Hinweis' }), arrowEl(740, 1290, 220, 150, AC, 12), logoEl('ci:logo', 0, 1760, 80, 320)); const lg = out[out.length - 1]; lg.x = (1080 - lg.w) / 2;
+  },
+  reel_cover: ({ T, out, AC }) => {
+    out.push(Object.assign(photo({ x: 0, y: 0, w: 1080, h: 1920 }), { full: true }), Object.assign(mk('rect', { x: 0, y: 960, w: 1080, h: 960, fill: '#000000', grad: { type: 'linear', angle: 90, c1: '#000000', a1: 0, c2: '#000000', a2: .85 }, name: 'Verlauf' }), { band: 'bottom' }));
+    out.push(...tiltLabel(sv('label', 'Neues Reel'), 70, 1180, 380, 90, { size: 52, font: 'Anton', weight: 400, upper: true, slot: 'label' }), T({ text: sv('headline', '24 Stunden im Kutter'), font: 'Permanent Marker', size: 140, upper: true, color: '#ffffff', align: 'left', lh: 1, x: 70, y: 1320, w: 940, slot: 'headline', name: 'Überschrift' }), slashEl(70, 1720, 140, 36, AC), logoEl('ci:logoLight', 0, 100, 80, 300)); const lg = out[out.length - 1]; lg.x = 1080 - 70 - lg.w; return { bg: '#111111' };
+  },
+  event_poster: ({ T, out, AC, M, url }) => {
+    out.push(photo({ x: 0, y: 0, w: 1080, h: 620, name: 'Foto' }), Object.assign(texEl('papier', { color: '#ffffff', seed: 2, x: 0, y: 560, w: 1080, h: 790, name: 'Papier' }), {}), mk('wave', { x: 0, y: 540, w: 1080, h: 110, fill: '#ffffff', amp: .35, n: 2, name: 'Welle' }));
+    const g = uid(); out.push(mk('rect', { x: 70, y: 470, w: 230, h: 230, r: 24, fill: AC, rot: -4, gid: g, name: 'Datumsblock', sh: { x: 0, y: 10, b: 24, c: '#000000', a: .25 } }), T({ text: sv('day', '13'), font: 'Anton', size: 130, color: '#ffffff', lh: 1, x: 70, y: 490, w: 230, rot: -4, gid: g, slot: 'day', name: 'Tag' }), T({ text: sv('month', 'Sept'), font: 'Montserrat', size: 44, weight: 800, upper: true, color: '#ffffff', x: 70, y: 630, w: 230, rot: -4, gid: g, slot: 'month', name: 'Monat' }));
+    out.push(T({ text: sv('headline', 'Tag der offenen Tür'), font: M, size: 96, upper: true, align: 'left', lh: 1.02, x: 340, y: 660, w: 690, slot: 'headline', name: 'Überschrift', color: 'ci:primary' }), T({ text: sv('sub', 'Probetraining, Kutterfahrten und Grillen für die ganze Familie'), font: 'Montserrat', size: 36, weight: 600, align: 'left', lh: 1.3, x: 70, y: 900, w: 640, slot: 'sub', name: 'Unterzeile' }));
+    lines(sv('points', 'Ab 10 Uhr\nHafen am See'), 2).forEach((r, i) => out.push(...checkEl(70, 1080 + i * 80, 56, AC), T({ text: r, font: 'Archivo Black', size: 36, upper: true, align: 'left', x: 150, y: 1090 + i * 80, w: 560, name: 'Info' })));
+    out.push(...qrSet(url, 790, 960, 220, { bracket: AC }), logoEl('ci:logo', 790, 1230, 70, 250));
+  },
+  yt_nummer: ({ T, out, AC }) => {
+    out.push(photo({ x: 560, y: 0, w: 720, h: 720, name: 'Foto' }), mk('rect', { x: 520, y: 0, w: 300, h: 720, fill: 'ci:dark', grad: { type: 'linear', angle: 0, c1: '#141414', a1: 1, c2: '#141414', a2: 0 }, name: 'Verlauf' }));
+    out.push(T({ fitOne: true, text: sv('number', '#5'), font: 'Anton', size: 300, color: AC, lh: 1, align: 'left', x: 60, y: 40, w: 520, slot: 'number', name: 'Nummer', sh: { x: 0, y: 8, b: 20, c: '#000000', a: .4 } }), T({ text: sv('headline', 'Der Webeleinstek'), font: 'Permanent Marker', size: 84, upper: true, color: '#ffffff', align: 'left', lh: 1.02, x: 60, y: 390, w: 520, slot: 'headline', name: 'Überschrift' }), arrowEl(470, 250, 170, 110, AC, 12), logoEl('ci:logoLight', 60, 630, 56, 260)); return { bg: 'ci:dark' };
+  }
+});
+
+/* ===== Startbildschirm ===== */
+const HOME_TILES = [
+  ['cr', 'Post aus Stichpunkten', 'Texte, Hashtags und Designs in einem Rutsch', '<path d="M4 20l9-9M14 4l1 2.5 2.5 1-2.5 1L14 11l-1-2.5L10.5 7.5 13 6.5z"/>'],
+  ['cr:serie', 'Grafiken aus Fotos', 'Ohne Text – jedes Foto eine Grafik', '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 8"/>'],
+  ['cr:show', 'Karussell & Diashow', 'Fotos und Clips hintereinander, auch als Video', '<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M19 8v8M22 10v4"/>'],
+  ['cr:plan', 'Wochenplan', 'Termine rein – Posts mit Datum raus', '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'],
+  ['tpl', 'Vorlage aussuchen', 'Über 40 Vorlagen in deinem Stil', '<rect x="3" y="3" width="8" height="10" rx="2"/><rect x="13" y="3" width="8" height="6" rx="2"/><rect x="13" y="11" width="8" height="10" rx="2"/><rect x="3" y="15" width="8" height="6" rx="2"/>'],
+  ['druck', 'Drucksachen', 'Flyer, Plakat, Banner, Visitenkarte', '<path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/>'],
+  ['add', 'Elemente & Sticker', 'Icons, Sticker, Flaggen, Deko', '<circle cx="7.5" cy="7.5" r="4"/><rect x="13" y="3.5" width="8" height="8" rx="2"/><path d="M7.5 13l4.5 8h-9z"/><path d="M17 14v7M13.5 17.5h7"/>'],
+  ['lib', 'Fotobibliothek', 'Eure Fotos und Clips mit Schlagworten', '<rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8M7 2h10"/>'],
+  ['blank', 'Leeres Design', 'Mit weißer Fläche neu anfangen', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 9v6M9 12h6"/>'],
+  ['prj', 'Projekt öffnen', 'Gespeicherte Designs weiterbearbeiten', '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>']
+];
+const FUNCS = [['Exportieren (PNG, PDF, Canva)', 'exp'], ['Video / Diashow exportieren', 'video'], ['Druckdaten mit Beschnitt', 'druck'], ['CI: Farben, Schriften, Logo', 'ci'], ['Farben aus Datei entnehmen', 'col'], ['Vektorisieren', 'vec'], ['Ebenen', 'lay'], ['KI-Texte & SEO', 'ki'], ['Gemini-Schlüssel eintragen', 'cr'], ['Neu würfeln', 'remix'], ['Andere Vorlage', 'other'], ['Tastenkürzel', 'keys']];
+function renderHome(box) {
+  const p = prof();
+  box.innerHTML = `<h2>Ahoi${p.short && p.short !== NEWNAME ? ', ' + esc(p.short) : ''}!</h2><p class="hint">Was möchtest du heute gestalten?</p>
+  <div class="hsearch"><input type="search" id="homeQ" placeholder="Suchen: Vorlage, Element, Funktion …" autocomplete="off"></div><div id="homeRes"></div>
+  <div class="htiles">${HOME_TILES.map(([k, t, d, ic]) => `<button class="htile" data-home="${k}"><svg viewBox="0 0 24 24">${ic}</svg><b>${t}</b><span>${d}</span></button>`).join('')}</div>
+  <h3>Gut zu wissen</h3><ul class="htips"><li>Element anklicken → direkt darüber erscheint die Leiste für Ebenen, Duplizieren und Löschen.</li><li><b>Neu würfeln</b> oben rechts auf der Arbeitsfläche mischt Farben, Muster und Anordnung.</li><li>Mehrere Fotos auf die Arbeitsfläche ziehen = je Foto eine Seite im gleichen Design.</li><li>Taste <kbd>?</kbd> zeigt alle Tastenkürzel.</li></ul>`;
+}
+function homeSearch(q) {
+  const r = $('#homeRes'); if (!r) return; q = q.trim().toLowerCase(); if (q.length < 2) { r.innerHTML = ''; return; }
+  const tp = TPLS.filter(t => t[1].toLowerCase().includes(q)).slice(0, 8).map(t => `<button class="hres" data-hk="tpl:${t[0]}"><i>Vorlage</i>${esc(t[1])}</button>`);
+  const elx = [...ADD.flatMap(([g, l]) => l.map(t => [t[0], t[1], 'add'])), ...XADD.flatMap(([g, l]) => l.map(t => [t[0], t[1], 'xadd']))].filter(t => t[1].toLowerCase().includes(q)).slice(0, 8).map(t => `<button class="hres" data-hk="${t[2]}:${t[0]}"><i>Element</i>${esc(t[1])}</button>`);
+  const fn = FUNCS.filter(f => f[0].toLowerCase().includes(q)).map(f => `<button class="hres" data-hk="fn:${f[1]}"><i>Funktion</i>${esc(f[0])}</button>`);
+  r.innerHTML = [...tp, ...elx, ...fn].join('') || '<p class="hint">Nichts gefunden.</p>';
+}
+side.addEventListener('input', e => { if (e.target.id === 'homeQ') homeSearch(e.target.value); });
+side.addEventListener('click', e => {
+  if (S.tab !== 'home') return; const b = e.target.closest('[data-home],[data-hk]'); if (!b) return;
+  const k = b.dataset.home;
+  if (k) {
+    if (k.startsWith('cr')) { const m = k.split(':')[1]; if (m === 'plan') CR.mode = 'plan'; else { CR.mode = 'single'; if (m === 'serie') { CR.out = 'serie'; CR.noText = true; } else if (m === 'show') CR.out = 'show'; else { CR.out = 'var'; CR.noText = false; } } return gotoTab('cr'); }
+    if (k === 'blank') { page().els = []; page().bg = '#ffffff'; S.sel = []; renderAll(); commit(); toast('Leere Fläche – füge links Elemente hinzu'); return gotoTab('add'); }
+    return gotoTab(k);
+  }
+  const [t, v] = b.dataset.hk.split(/:(.*)/);
+  if (t === 'tpl') { applyTpl(v); toast('Vorlage übernommen'); }
+  if (t === 'add' || t === 'xadd') { gotoTab('add'); setTimeout(() => side.querySelector(`[data-${t === 'add' ? 'add' : 'xadd'}="${CSS.escape(v)}"]`)?.click(), 30); }
+  if (t === 'fn') { if (v === 'exp') $('#expBtn').click(); else if (v === 'video') videoDialog(S.doc); else if (v === 'remix') remixPage(); else if (v === 'other') otherTpl(); else if (v === 'keys') keyHelp(); else gotoTab(v); }
+});
+function keyHelp() {
+  const m = document.createElement('div'); m.className = 'modal';
+  const K = [['Strg + Z / Strg + Y', 'Rückgängig / Wiederholen'], ['Strg + C / Strg + V', 'Kopieren / Einfügen'], ['Strg + D', 'Duplizieren'], ['Strg + G', 'Gruppieren'], ['Entf', 'Löschen'], ['Pfeiltasten', 'Verschieben (mit Umschalt: 10er Schritte)'], ['Umschalt + Klick', 'Mehrere auswählen'], ['Doppelklick auf Text', 'Text bearbeiten'], ['Leertaste + Ziehen', 'Arbeitsfläche verschieben'], ['?', 'Diese Hilfe']];
+  m.innerHTML = `<div class="mbox"><h2>Tastenkürzel</h2><table class="keys">${K.map(([a, b]) => `<tr><td><kbd>${a}</kbd></td><td>${b}</td></tr>`).join('')}</table><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn pri">Alles klar</button></div></div>`;
+  m.addEventListener('click', e => { if (e.target === m || e.target.closest('button')) m.remove(); }); document.body.appendChild(m);
+}
+window.addEventListener('keydown', e => { if (e.key === '?' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '') && !document.activeElement?.isContentEditable) { e.preventDefault(); keyHelp(); } });
+
+/* ===== Homepage-Paket für WordPress ===== */
+const wpCfg = () => { try { return JSON.parse(localStorage.getItem('oeffi-wp')) || {}; } catch (e) { return {}; } };
+const escA = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+function htmlToBlocks(html, imgs = []) {
+  const box = sanitizeHTML(String(html || '')), out = []; let pCount = 0, placed = false;
+  const imgBlock = im => `<!-- wp:image {${im.id ? `"id":${im.id},` : ''}"sizeSlug":"large","linkDestination":"none"} -->\n<figure class="wp-block-image size-large"><img src="${escA(im.url)}" alt="${escA(im.alt)}"${im.id ? ` class="wp-image-${im.id}"` : ''}/></figure>\n<!-- /wp:image -->`;
+  const gallery = list => list.length === 1 ? imgBlock(list[0]) : `<!-- wp:gallery {"linkTo":"none"} -->\n<figure class="wp-block-gallery has-nested-images columns-default is-cropped">${list.map(imgBlock).join('\n')}</figure>\n<!-- /wp:gallery -->`;
+  const para = h => `<!-- wp:paragraph -->\n<p>${h}</p>\n<!-- /wp:paragraph -->`;
+  for (const n of [...box.childNodes]) {
+    if (n.nodeType === 3) { const t = n.textContent.trim(); if (t) out.push(para(esc(t))); continue; }
+    if (n.nodeType !== 1) continue; const tag = n.tagName.toLowerCase(), inner = n.innerHTML.trim(); if (!inner) continue;
+    if (tag === 'p') { out.push(para(inner)); pCount++; if (pCount === 2 && imgs.length && !placed) { out.push(gallery(imgs)); placed = true; } }
+    else if (/^h[1-6]$/.test(tag)) { const lv = Math.max(2, Math.min(4, +tag[1])); out.push(`<!-- wp:heading${lv !== 2 ? ` {"level":${lv}}` : ''} -->\n<h${lv} class="wp-block-heading">${inner}</h${lv}>\n<!-- /wp:heading -->`); }
+    else if (tag === 'ul' || tag === 'ol') { const li = [...n.querySelectorAll(':scope > li')].map(l => `<!-- wp:list-item -->\n<li>${l.innerHTML.trim()}</li>\n<!-- /wp:list-item -->`).join('\n'); out.push(`<!-- wp:list${tag === 'ol' ? ' {"ordered":true}' : ''} -->\n<${tag} class="wp-block-list">${li}</${tag}>\n<!-- /wp:list -->`); }
+    else if (tag === 'blockquote') { out.push(`<!-- wp:quote -->\n<blockquote class="wp-block-quote">${para(n.textContent.trim().replace(/[<&]/g, c => c === '<' ? '&lt;' : '&amp;'))}</blockquote>\n<!-- /wp:quote -->`); }
+    else out.push(`<!-- wp:html -->\n${n.outerHTML}\n<!-- /wp:html -->`);
+  }
+  if (imgs.length && !placed) out.push(gallery(imgs));
+  return out.join('\n\n');
+}
+async function wpImages(a, heroDoc) {
+  const slug = slugify(a.seo?.slug || a.homepage?.titel || 'beitrag').slice(0, 60) || 'beitrag', alt = (a.seo?.alt_text || a.homepage?.titel || prof().short || '').slice(0, 125);
+  const out = [];
+  if (heroDoc) { const c = await renderCanvas({ doc: heroDoc, pg: 0, scale: Math.min(1, 1600 / heroDoc.w), opaque: true }); out.push({ name: `${slug}-beitragsbild.jpg`, blob: await toBlob(c, 'image/jpeg', .86), alt, hero: true }); }
+  const ph = (CR._photos || CR.photos || []).filter(id => IMG[id]).slice(0, 12);
+  for (let i = 0; i < ph.length; i++) { try { const d = await downscale(IMG[ph[i]].src, 1600, 'image/jpeg', .82); out.push({ name: `${slug}-${i + 1}.jpg`, blob: d.blob, alt: ph.length > 1 ? `${alt} – Bild ${i + 1}` : alt }); } catch (e) { } }
+  return { slug, imgs: out };
+}
+function heroVariant() { return CR.variants.find(v => v.fmt === 'web') || CR.variants.find(v => v.fmt === 'hero') || CR.variants.find(v => v.fmt === 'fb') || null; }
+function wpInfo(a, files) {
+  const s = a.seo || {}, h = a.homepage || {};
+  return `WORDPRESS-PAKET – ${prof().name || prof().short}
+==================================================
+
+TITEL
+${h.titel || ''}
+
+TITELFORM (Slug)
+${s.slug || ''}
+
+TEXTAUSZUG (Feld „Textauszug“ rechts im Beitrag)
+${$('#crEx')?.value ?? h.teaser ?? ''}
+
+SEO (Yoast / Rank Math)
+Fokus-Keyword:     ${s.fokus_keyword || ''}
+SEO-Titel:         ${$('#crTitle')?.value ?? s.seo_titel ?? ''}
+Meta-Beschreibung: ${$('#crMeta')?.value ?? s.meta_beschreibung ?? ''}
+Schlagwörter:      ${(s.keywords || []).join(', ')}
+
+BILDER UND ALT-TEXTE
+${files.map(f => `${f.name}${f.hero ? '  (Beitragsbild)' : ''}\n  Alt-Text: ${f.alt}`).join('\n')}
+
+SO GEHT'S
+1. WordPress → Beiträge → Erstellen.
+2. Oben rechts ⋮ → „Code-Editor“ → Inhalt von artikel-bloecke.txt einfügen → „Code-Editor verlassen“.
+3. Bilder: Mediathek → Datei hochladen, Alt-Text aus dieser Liste eintragen. Danach im Beitrag den Platz der Galerie mit „Bild“ oder „Galerie“ füllen.
+4. Rechts „Beitragsbild festlegen“ → *-beitragsbild.jpg.
+5. Titel, Titelform, Textauszug und SEO-Felder von oben übernehmen.
+6. Vorschau ansehen → Veröffentlichen.
+`;
+}
+async function wpZip(a, btn) {
+  const t0 = btn.textContent; btn.disabled = true; btn.textContent = 'Erstelle …'; await tick();
+  try {
+    const hv = heroVariant(), { slug, imgs } = await wpImages(a, hv || S.doc);
+    const blocks = htmlToBlocks(a.homepage?.html || '', imgs.filter(f => !f.hero).map(f => ({ url: f.name, alt: f.alt })));
+    const files = [];
+    for (const f of imgs) files.push({ name: f.name, data: await blobBytes(f.blob) });
+    files.push({ name: 'artikel-bloecke.txt', data: blocks }, { name: 'seo-und-anleitung.txt', data: wpInfo(a, imgs).replace(/\n/g, '\r\n') },
+      { name: 'vorschau.html', data: `<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><title>${esc(a.homepage?.titel || '')}</title><meta name="description" content="${escA(a.seo?.meta_beschreibung || '')}"><style>body{font:17px/1.6 system-ui,sans-serif;max-width:760px;margin:40px auto;padding:0 16px}img{max-width:100%;height:auto;border-radius:8px}figure{margin:1.5em 0}.wp-block-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}</style></head><body>${imgs[0]?.hero ? `<img src="${escA(imgs[0].name)}" alt="${escA(imgs[0].alt)}">` : ''}<h1>${esc(a.homepage?.titel || '')}</h1>${blocks.replace(/<!--[\s\S]*?-->/g, '')}</body></html>` });
+    await saveFile(`${slug}_wordpress.zip`, OeffiPptx.zip(files)); toast('WordPress-Paket fertig – Anleitung steckt in seo-und-anleitung.txt', 5000);
+  } catch (e) { console.error(e); toast('Paket fehlgeschlagen: ' + (e.message || e)); }
+  btn.disabled = false; btn.textContent = t0;
+}
+async function wpFetch(cfg, path, opts = {}) {
+  const base = cfg.url.replace(/\/+$/, ''), auth = 'Basic ' + btoa(unescape(encodeURIComponent(cfg.user + ':' + cfg.pass.replace(/\s+/g, ''))));
+  let r; try { r = await fetch(base + '/wp-json/wp/v2/' + path, { ...opts, headers: { Authorization: auth, ...(opts.headers || {}) } }); }
+  catch (e) { throw new Error('Keine Verbindung zu WordPress. Innerhalb von Claude ist das gesperrt – das direkte Senden klappt in der GitHub-Version. Sonst: Adresse prüfen.'); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(r.status === 401 || r.status === 403 ? 'WordPress hat die Anmeldung abgelehnt – Benutzername und Anwendungspasswort prüfen.' : (j.message || 'WordPress-Fehler ' + r.status));
+  return j;
+}
+async function wpSend(a, btn) {
+  const cfg = wpCfg(); if (!cfg.url || !cfg.user || !cfg.pass) { toast('Erst unten WordPress-Adresse, Benutzer und Anwendungspasswort eintragen'); return; }
+  const t0 = btn.textContent, say = s => { btn.textContent = s; }; btn.disabled = true;
+  try {
+    say('Bilder …'); const hv = heroVariant(), { slug, imgs } = await wpImages(a, hv || S.doc), up = [];
+    for (const [i, f] of imgs.entries()) {
+      say(`Bild ${i + 1}/${imgs.length} …`);
+      const m = await wpFetch(cfg, 'media', { method: 'POST', headers: { 'Content-Disposition': `attachment; filename="${f.name}"`, 'Content-Type': 'image/jpeg' }, body: f.blob });
+      try { await wpFetch(cfg, 'media/' + m.id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ alt_text: f.alt }) }); } catch (e) { }
+      up.push({ ...f, id: m.id, url: m.source_url });
+    }
+    say('Schlagwörter …'); const tagIds = [];
+    for (const kw of (a.seo?.keywords || []).slice(0, 6)) { try { const ex = await wpFetch(cfg, 'tags?search=' + encodeURIComponent(kw)); const hit = ex.find(t => t.name.toLowerCase() === kw.toLowerCase()); tagIds.push(hit ? hit.id : (await wpFetch(cfg, 'tags', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: kw }) })).id); } catch (e) { } }
+    say('Entwurf …'); const hero = up.find(f => f.hero);
+    const post = await wpFetch(cfg, 'posts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ title: a.homepage?.titel || '', content: htmlToBlocks(a.homepage?.html || '', up.filter(f => !f.hero)), excerpt: $('#crEx')?.value ?? a.homepage?.teaser ?? '', slug, status: 'draft', featured_media: hero ? hero.id : undefined, tags: tagIds }) });
+    const edit = cfg.url.replace(/\/+$/, '') + `/wp-admin/post.php?post=${post.id}&action=edit`;
+    $('#wpMsg') && ($('#wpMsg').innerHTML = `Entwurf angelegt ✓ <a href="${escA(edit)}" target="_blank" rel="noopener">Im WordPress öffnen</a> – SEO-Titel und Meta-Beschreibung noch ins SEO-Feld kopieren.`);
+    toast('Entwurf in WordPress angelegt', 4000);
+  } catch (e) { $('#wpMsg') && ($('#wpMsg').textContent = e.message || String(e)); toast(e.message || 'Senden fehlgeschlagen', 6000); }
+  btn.disabled = false; btn.textContent = t0;
+}
+function wpCardHTML() {
+  const c = wpCfg();
+  return `<div class="card wpcard"><h4>Homepage / WordPress</h4><p class="hint" style="margin:0 0 6px">Fertiges Paket: Artikel als WordPress-Blöcke, Beitragsbild aus dem Homepage-Design, Fotos in Web-Größe mit Alt-Texten, SEO-Felder und Anleitung.</p>
+   <div class="row" style="flex-wrap:wrap"><button class="btn sm pri" id="wpZip">WordPress-Paket (ZIP)</button><button class="btn sm" id="wpCopy">Block-Code kopieren</button>${c.url && c.user && c.pass ? '<button class="btn sm" id="wpSend">Als Entwurf senden</button>' : ''}</div><div id="wpMsg" class="hint"></div>
+   <details class="sec" style="margin-top:10px"><summary>Direkt an WordPress senden${c.url ? ' · ' + esc(c.url.replace(/^https?:\/\//, '')) : ''}</summary><div class="secb">
+    <p class="hint">Legt den Beitrag als <b>Entwurf</b> an – veröffentlicht wird erst, wenn du in WordPress auf „Veröffentlichen“ klickst. Das Anwendungspasswort erstellst du in WordPress unter Benutzer → Profil → „Anwendungspasswörter“. Es bleibt nur in diesem Browser gespeichert. Funktioniert in der GitHub-Version, nicht innerhalb von Claude.</p>
+    <div class="fld"><label>Website</label><input type="text" id="wpUrl" value="${escA(c.url || (prof().web ? 'https://' + prof().web.replace(/^https?:\/\//, '') : ''))}" placeholder="https://lsc-leipzig.de"></div>
+    <div class="g2"><div><label>Benutzername</label><input type="text" id="wpUser" value="${escA(c.user || '')}" autocomplete="off"></div><div><label>Anwendungspasswort</label><input type="password" id="wpPass" value="${escA(c.pass || '')}" autocomplete="off" placeholder="xxxx xxxx xxxx xxxx"></div></div>
+    <div class="row"><button class="btn sm" id="wpSave">Speichern</button>${c.url ? '<button class="btn sm" id="wpTest">Verbindung testen</button><button class="btn sm danger" id="wpDel">Entfernen</button>' : ''}</div></div></details></div>`;
+}
+side.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b || !/^wp/.test(b.id)) return;
+  const a = S.tab === 'cr' ? CR.texts : S.ai; if (!a && !['wpSave', 'wpDel', 'wpTest'].includes(b.id)) return;
+  if (b.id === 'wpZip') wpZip(a, b);
+  if (b.id === 'wpCopy') copyText(htmlToBlocks(a.homepage?.html || ''), b);
+  if (b.id === 'wpSend') wpSend(a, b);
+  if (b.id === 'wpSave') { const url = $('#wpUrl').value.trim(), user = $('#wpUser').value.trim(), pass = $('#wpPass').value.trim(); localStorage.setItem('oeffi-wp', JSON.stringify({ url: url && !/^https?:\/\//.test(url) ? 'https://' + url : url, user, pass })); toast('WordPress-Zugang gespeichert (nur in diesem Browser)'); renderSide(); }
+  if (b.id === 'wpDel') { localStorage.removeItem('oeffi-wp'); renderSide(); }
+  if (b.id === 'wpTest') { const m = $('#wpMsg'); m.textContent = 'Teste …'; try { const me = await wpFetch(wpCfg(), 'users/me?context=edit'); m.textContent = `Verbunden ✓ als ${me.name || me.slug}`; } catch (err) { m.textContent = err.message; } }
+});
+
+/* ===== Postingplan als Kalender (.ics) ===== */
+const icsEsc = s => String(s || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+function icsFold(line) { const enc = new TextEncoder(); let out = '', cur = '', n = 0; for (const ch of line) { const b = enc.encode(ch).length; if (n + b > 73) { out += cur + '\r\n '; cur = ''; n = 1; } cur += ch; n += b; } return out + cur; }
+const icsDT = (d, hh, mm) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}T${String(hh).padStart(2, '0')}${String(mm).padStart(2, '0')}00`;
+function planICS() {
+  const [hh, mm] = (PLAN.time || '18:00').split(':').map(Number), stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, ''), p = prof();
+  const ev = PLAN.items.map((v, i) => {
+    const end = new Date(v.when); end.setHours(hh, mm + 15);
+    return ['BEGIN:VEVENT', `UID:oeffikoje-${stamp}-${i}@oeffikoje`, `DTSTAMP:${stamp}`, `DTSTART:${icsDT(v.when, hh, mm)}`, `DTEND:${icsDT(end, end.getHours(), end.getMinutes())}`,
+      `SUMMARY:${icsEsc(`Posten: ${v.typ}${v.ev ? ' – ' + v.ev.title : ''} (${CR_FMTS.find(f => f[0] === v.fmt)?.[1] || v.fmt})`)}`,
+      `DESCRIPTION:${icsEsc(`Datei: ${planName(v)}.png\n\n${v.text}`)}`, `CATEGORIES:${icsEsc(p.short || 'Öffikoje')}`,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc('Jetzt posten: ' + (v.ev ? v.ev.title : v.typ))}`, 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT'].map(icsFold).join('\r\n');
+  });
+  return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Oeffikoje//Postingplan//DE', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${icsEsc('Postingplan ' + (p.short || ''))}`, ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+}
+side.addEventListener('click', e => { const b = e.target.closest('#plIcs'); if (!b) return; if (!PLAN.items.length) return; saveFile(slugify(prof().short || 'oeffikoje') + '_postingplan.ics', new Blob([planICS()], { type: 'text/calendar' })); toast('Kalenderdatei fertig – öffnen, dann landen die Termine im Kalender', 5000); });
+side.addEventListener('change', e => { if (e.target.id === 'plTime') PLAN.time = e.target.value || '18:00'; });
 
 /* ===== Canvas-Rendering ===== */
 function rr(x, w, h, r) { r = Math.min(r || 0, w / 2, h / 2); x.beginPath(); if (x.roundRect) x.roundRect(0, 0, w, h, r); else x.rect(0, 0, w, h); }
