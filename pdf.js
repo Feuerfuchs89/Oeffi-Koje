@@ -53,12 +53,13 @@
   }
 
   // Schnittmarken + Infozeile (in pt). trim = [x0,y0,x1,y1], bleedPt, slugPt
-  function marks(trim, bleedPt, info) {
+  function marks(trim, bleedPt, info, folds) {
     const [x0, y0, x1, y1] = trim, off = bleedPt + 2.83, len = 14.17; let o = 'q 0 0 0 1 K 0.25 w\n';
     const L = (a, b, c, d) => { o += `${f(a)} ${f(b)} m ${f(c)} ${f(d)} l S\n`; };
     for (const [x, sx] of [[x0, -1], [x1, 1]]) for (const [y, sy] of [[y0, -1], [y1, 1]]) {
       L(x + sx * off, y, x + sx * (off + len), y); L(x, y + sy * off, x, y + sy * (off + len));
     }
+    if (folds && folds.length) { o += '[3 2] 0 d\n'; for (const fx of folds) { L(x0 + fx, y1 + off, x0 + fx, y1 + off + len); L(x0 + fx, y0 - off, x0 + fx, y0 - off - len); } o += '[] 0 d\n'; }
     o += 'Q\n';
     if (info) o += `BT /F1 6 Tf 0 0 0 1 k ${f(x0)} ${f(Math.max(4, y0 - off - len - 2))} Td ${pdfStr(info)} Tj ET\n`;
     return o;

@@ -76,7 +76,8 @@
   function rdp(pts, tol) { // offene Polyline [[x,y],...]
     if (pts.length < 3) return pts; const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1; const st = [[0, pts.length - 1]];
     while (st.length) { const [a, b] = st.pop(); let md = -1, mi = -1; const [ax, ay] = pts[a], [bx, by] = pts[b], dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1e-9;
-      for (let i = a + 1; i < b; i++) { const d = Math.abs((pts[i][0] - ax) * dy - (pts[i][1] - ay) * dx) / L; if (d > md) { md = d; mi = i; } }
+      const deg = Math.hypot(dx, dy) < 1e-6;
+      for (let i = a + 1; i < b; i++) { const d = deg ? Math.hypot(pts[i][0] - ax, pts[i][1] - ay) : Math.abs((pts[i][0] - ax) * dy - (pts[i][1] - ay) * dx) / L; if (d > md) { md = d; mi = i; } }
       if (md > tol) { keep[mi] = 1; st.push([a, mi], [mi, b]); } }
     return pts.filter((_, i) => keep[i]);
   }
